@@ -1,0 +1,106 @@
+/* ==========================================================================
+   练习簿 · Design Tokens
+   方向：纸本编辑风极简（Paper Editorial Minimal）
+   主色纪律：暖纸 + 暖墨 + 单一烧橙强调；语义色只服务"对/错"
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* —— 表面 Surface —— */
+  --paper:        #F4EEE2;  /* 底色：暖纸 */
+  --paper-raise:  #FCF8EF;  /* 抬起表面：卡片、输入框 */
+  --paper-sink:   #EBE3D3;  /* 下沉表面：题号格、进度槽 */
+  --ink:          #191512;  /* 主文字：暖近黑，不用纯黑 */
+  --ink-soft:     #3D3730;
+  --muted:        #7B7264;
+  --muted-2:      #9C9282;
+  --line:         #DAD0BE;
+  --line-strong:  #B7AA94;
+
+  /* —— 强调 Accent（只给关键动作与焦点）—— */
+  --accent:       #C2410C;
+  --accent-ink:   #8C2E06;
+  --accent-tint:  rgba(194, 65, 12, .10);
+
+  /* —— 语义 Semantic（对 / 错 / 收藏）—— */
+  --ok:           #16653F;
+  --ok-tint:      rgba(22, 101, 63, .10);
+  --err:          #9E2B21;
+  --err-tint:     rgba(158, 43, 33, .10);
+
+  /* —— 阴影：带环境色，不用纯黑 —— */
+  --shadow-1: 0 1px 0 rgba(25, 21, 18, .04);
+  --shadow-2: 0 6px 20px -8px rgba(58, 42, 24, .22), 0 1px 2px rgba(58, 42, 24, .08);
+  --shadow-3: 0 28px 64px -20px rgba(48, 34, 18, .40), 0 2px 8px rgba(48, 34, 18, .10);
+
+  /* —— 圆角：纸本感偏小 —— */
+  --r-1: 3px;
+  --r-2: 6px;
+  --r-3: 12px;
+  --r-pill: 999px;
+
+  /* —— 间距梯度 —— */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+  --sp-9: 96px;
+
+  /* —— 字阶（模块化比例 1.25）—— */
+  --fs-display: clamp(2.4rem, 1.3rem + 4.2vw, 4.4rem);
+  --fs-h1:      clamp(1.9rem, 1.4rem + 2vw, 2.75rem);
+  --fs-h2:      clamp(1.25rem, 1.05rem + .7vw, 1.6rem);
+  --fs-h3:      1.0625rem;
+  --fs-body:    .9375rem;
+  --fs-sm:      .8125rem;
+  --fs-xs:      .6875rem;
+
+  /* —— 字体 —— */
+  --font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STZhongsong", "SimSun", serif;
+  --font-body:    "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  --font-mono:    "JetBrains Mono", "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+  /* —— 动效 —— */
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-in-out: cubic-bezier(.4, 0, .2, 1);
+  --dur-fast: 160ms;
+  --dur-base: 300ms;
+  --dur-slow: 620ms;
+
+  /* —— 版心 —— */
+  --shell: 1240px;
+  --gutter: clamp(18px, 4vw, 44px);
+}
+
+/* 夜间模式：暖炭底，不切换成冷灰 */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --paper:        #17130F;
+  --paper-raise:  #211C17;
+  --paper-sink:   #120F0C;
+  --ink:          #F3ECDF;
+  --ink-soft:     #D6CBBA;
+  --muted:        #9E9384;
+  --muted-2:      #7C7264;
+  --line:         #362F27;
+  --line-strong:  #4B4238;
+
+  --accent:       #E9773E;
+  --accent-ink:   #F2A075;
+  --accent-tint:  rgba(233, 119, 62, .14);
+
+  --ok:           #5FB388;
+  --ok-tint:      rgba(95, 179, 136, .14);
+  --err:          #E08373;
+  --err-tint:     rgba(224, 131, 115, .14);
+
+  --shadow-1: 0 1px 0 rgba(0, 0, 0, .30);
+  --shadow-2: 0 8px 24px -10px rgba(0, 0, 0, .60), 0 1px 2px rgba(0, 0, 0, .40);
+  --shadow-3: 0 30px 70px -24px rgba(0, 0, 0, .80), 0 2px 8px rgba(0, 0, 0, .50);
+}

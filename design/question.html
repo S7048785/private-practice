@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>练习簿 · 题库与选题</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23F4EEE2'/%3E%3Ccircle cx='11.5' cy='11.5' r='3.2' fill='%23C2410C'/%3E%3Ccircle cx='20.5' cy='11.5' r='3' fill='none' stroke='%23191512' stroke-width='1.4'/%3E%3Ccircle cx='11.5' cy='20.5' r='3' fill='none' stroke='%23191512' stroke-width='1.4'/%3E%3Ccircle cx='20.5' cy='20.5' r='3' fill='none' stroke='%23191512' stroke-width='1.4'/%3E%3C/svg%3E">
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search).get('theme');
+    if (q) { document.documentElement.dataset.theme = q; localStorage.setItem('pb.theme', q); return; }
+    var t = localStorage.getItem('pb.theme');
+    if (!t && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
+    if (t) document.documentElement.dataset.theme = t;
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html" aria-label="返回首页">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="brand-name">练习簿</span>
+    </a>
+    <span class="mono" style="font-size:.75rem;color:var(--muted-2)">/</span>
+    <span class="topbar-title" id="crumb">题库</span>
+    <div class="topbar-actions">
+      <button class="icon-btn" data-action="toggle-theme" aria-label="切换主题"></button>
+      <button class="btn btn-ghost btn-sm" id="btn-import">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 16V4M7.5 8.5L12 4l4.5 4.5M4.5 16v2.5A1.5 1.5 0 006 20h12a1.5 1.5 0 001.5-1.5V16" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        导入试题
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ——————————————— 筛选栏 ——————————————— -->
+<div class="filterbar">
+  <div class="shell">
+    <div class="filter-grid">
+      <label class="field">
+        <span class="field-label">题库</span>
+        <select class="select" id="f-bank"></select>
+      </label>
+      <label class="field">
+        <span class="field-label">所属题表</span>
+        <select class="select" id="f-set"></select>
+      </label>
+      <label class="field">
+        <span class="field-label">题型</span>
+        <select class="select" id="f-type">
+          <option value="">全部题型</option>
+          <option value="single">单选</option>
+          <option value="multiple">多选</option>
+          <option value="judge">判断</option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="field-label">关键词</span>
+        <input class="input" id="f-keyword" type="search" placeholder="搜索题干、解析…" autocomplete="off">
+      </label>
+    </div>
+    <div class="filter-summary">
+      <span>共 <b id="total-count">0</b> 题，已选 <b id="picked-count">0</b> 题</span>
+      <button class="btn btn-quiet btn-sm" id="btn-select-all">全选当前结果</button>
+      <button class="btn btn-quiet btn-sm" id="btn-clear">清空选择</button>
+      <span class="spacer" style="margin-left:auto"></span>
+      <span class="mono" id="f-star-filter-wrap" style="font-size:.6875rem;color:var(--muted-2)"></span>
+    </div>
+  </div>
+</div>
+
+<main class="shell">
+  <div class="browse">
+
+    <!-- 左：题目列表 -->
+    <section aria-label="题目列表">
+      <div class="qlist" id="qlist"></div>
+      <div class="empty" id="qlist-empty" hidden>
+        <strong>没有匹配的题目</strong>
+        换一个关键词，或把筛选条件放宽一点。
+      </div>
+    </section>
+
+    <!-- 右：题目详情 -->
+    <aside class="detail" id="detail" aria-live="polite">
+      <div class="detail-empty">从左侧点一道题，这里会显示题干、选项、答案与解析。</div>
+    </aside>
+
+  </div>
+</main>
+
+<!-- ——————————————— 底部操作条 ——————————————— -->
+<div class="actionbar">
+  <div class="actionbar-inner">
+    <span class="pick-count">已选 <b id="ab-count">0</b> 题</span>
+    <span class="mono" style="font-size:.6875rem;color:var(--muted-2)" id="ab-hint">勾选后可批量练习或存入题表</span>
+    <span class="spacer"></span>
+    <button class="btn btn-ghost" id="btn-add-set" disabled>加入题表</button>
+    <button class="btn btn-accent" id="btn-practice" disabled>立即练习</button>
+  </div>
+</div>
+
+<!-- ——————————————— 导入试题弹窗 ——————————————— -->
+<div class="modal" id="modal-import" hidden>
+  <div class="modal-card modal-card--wide" role="dialog" aria-modal="true" aria-labelledby="import-title">
+    <div class="modal-head">
+      <div>
+        <h2 id="import-title">导入试题</h2>
+        <p>粘贴 JSON 数组，先预览再入库。题型的 type 取 single / multiple / judge。</p>
+      </div>
+      <button class="modal-close" data-close aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <span class="field-label">JSON 数据</span>
+        <textarea class="textarea" id="import-text" spellcheck="false" data-autofocus
+          placeholder='[
+  {
+    "type": "single",
+    "stem": "TCP 三次握手的主要目的是什么？",
+    "options": [{ "k": "A", "t": "提升传输速率" }, { "k": "B", "t": "确认双方收发能力并同步序列号" }],
+    "answer": ["B"],
+    "analysis": "三次握手让双方确认对方可收发，同时交换初始序列号。"
+  }
+]'></textarea>
+      </div>
+      <div class="import-err" id="import-err" hidden></div>
+      <div id="import-preview-wrap" hidden>
+        <span class="field-label" style="display:block;margin-bottom:8px;">预览 · 将导入 <b id="import-n">0</b> 题</span>
+        <div class="import-preview" id="import-preview"></div>
+      </div>
+      <p class="modal-note">原型说明：导入的题目写入 localStorage，追加到当前题库末尾。</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-quiet btn-sm" id="btn-import-sample">填入示例</button>
+      <span class="spacer"></span>
+      <button class="btn btn-ghost" data-close>取消</button>
+      <button class="btn btn-ghost" id="btn-import-parse">解析预览</button>
+      <button class="btn btn-solid" id="btn-import-confirm" disabled>确认入库</button>
+    </div>
+  </div>
+</div>
+
+<!-- ——————————————— 加入题表弹窗 ——————————————— -->
+<div class="modal" id="modal-set" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="set-title">
+    <div class="modal-head">
+      <div>
+        <h2 id="set-title">加入题表</h2>
+        <p>把选中的 <b id="set-qcount">0</b> 道题打包成一张新题表。</p>
+      </div>
+      <button class="modal-close" data-close aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="field">
+        <span class="field-label">题表名称</span>
+        <input class="input" id="set-name" maxlength="24" placeholder="例如：网络协议 · 考前速刷" data-autofocus>
+      </label>
+      <p class="modal-note">同名题表不会合并；题表会出现在首页「题表」区，点一下即可整表开刷。</p>
+    </div>
+    <div class="modal-foot">
+      <span class="spacer"></span>
+      <button class="btn btn-ghost" data-close>取消</button>
+      <button class="btn btn-solid" id="btn-set-create" disabled>创建题表</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/question.js"></script>
+</body>
+</html>
