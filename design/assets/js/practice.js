@@ -142,7 +142,7 @@
             value="${esc(picked[0] || '')}" placeholder="在这里填写答案" autocomplete="off">
           <span class="fill-hint mono">${picked[0] ? '已作答' : '未作答'}</span>
         </label>` : `
-      <div class="opts" role="${multi ? 'group' : 'radiogroup'}" aria-label="选项">
+      <div class="opts opts--two opts--nomark" role="${multi ? 'group' : 'radiogroup'}" aria-label="选项">
         ${q.options.map(o => `
           <button class="opt" data-k="${esc(o.k)}"
             role="${multi ? 'checkbox' : 'radio'}"

@@ -158,7 +158,7 @@
           <span class="fill-review-label mono">你的作答</span>
           <p class="fill-review-text ${picked.length ? '' : 'is-blank'}">${picked.length ? esc(picked[0]) : '未作答'}</p>
         </div>` : `
-      <div class="opts">
+      <div class="opts opts--two">
         ${q.options.map(o => `
           <div class="opt ${optClass(o.k)}" aria-checked="false">
             <span class="k">${esc(o.k)}</span>

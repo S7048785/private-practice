@@ -1203,6 +1203,21 @@
 }
 .opt[aria-checked="true"] .mark { opacity: 1; }
 
+/* 两列选项：一道题四个选项时纵向更短，视线不用来回跳（刷题页用） */
+.opts.opts--two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+.opts.opts--two .opt { height: 100%; }
+/* 刷题页两列里"已选"文字会挤掉选项文本，靠实心字母与描边表达选中即可；
+   总结页的"正确答案/你的答案"是信息本身，要保留 */
+.opts.opts--two.opts--nomark .opt .mark { display: none; }
+@media (max-width: 720px) {
+  .opts.opts--two { grid-template-columns: 1fr; }
+}
+
 /* 结果态选项 */
 .opt.is-right {
   border-color: var(--ok);
