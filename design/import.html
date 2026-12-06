@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>练习簿 · 导入试题</title>
+<meta name="description" content="导入试题到题库：支持 JSON 批量导入与手动录入单题。">
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search).get('theme');
+    if (q) { document.documentElement.dataset.theme = q; localStorage.setItem('pb.theme', q); return; }
+    var t = localStorage.getItem('pb.theme');
+    if (!t && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
+    if (t) document.documentElement.dataset.theme = t;
+  })();
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23F4EEE2'/%3E%3Ccircle cx='11.5' cy='11.5' r='3.2' fill='%23C2410C'/%3E%3Ccircle cx='20.5' cy='11.5' r='3' fill='none' stroke='%23191512' stroke-width='1.4'/%3E%3Ccircle cx='11.5' cy='20.5' r='3' fill='none' stroke='%23191512' stroke-width='1.4'/%3E%3Ccircle cx='20.5' cy='20.5' r='3' fill='none' stroke='%23191512' stroke-width='1.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/workbench.css">
+<link rel="stylesheet" href="assets/css/import.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html" aria-label="返回练习簿工作台">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="brand-name">练习簿</span>
+    </a>
+    <span class="mono" style="font-size:.75rem;color:var(--muted-2)">/</span>
+    <span class="topbar-title">导入试题</span>
+    <div class="topbar-actions">
+      <button class="icon-btn" data-action="toggle-theme" aria-label="切换主题"></button>
+      <a class="btn btn-ghost btn-sm" href="index.html">返回工作台</a>
+    </div>
+  </div>
+</header>
+
+<main class="imp-grid">
+  <h1 class="sr-only">导入试题</h1>
+
+  <!-- 左：两种录入方式 -->
+  <section class="imp-main">
+    <div class="imp-tabs" role="tablist" aria-label="导入方式">
+      <button class="imp-tab" role="tab" data-tab="json" aria-selected="true" aria-controls="pane-json">
+        <span class="imp-tab-idx mono">01</span> JSON 批量导入
+      </button>
+      <button class="imp-tab" role="tab" data-tab="manual" aria-selected="false" aria-controls="pane-manual">
+        <span class="imp-tab-idx mono">02</span> 手动填单题
+      </button>
+    </div>
+
+    <!-- JSON -->
+    <div class="imp-pane" id="pane-json" role="tabpanel">
+      <p class="imp-hint">粘贴 JSON 数组（或单个对象）。必填字段：<code>type</code>（single / multiple / judge）、<code>stem</code>、<code>options</code>、<code>answer</code>，可选 <code>analysis</code>。判断题可省略 options，自动补「正确 / 错误」。解析成功后替换右侧待导入列表。</p>
+      <textarea class="textarea imp-textarea" id="json-text" spellcheck="false"
+        placeholder='[
+  {
+    "type": "single",
+    "stem": "HTTP 状态码 301 表示什么？",
+    "options": [{ "k": "A", "t": "请求成功" }, { "k": "B", "t": "永久重定向" }],
+    "answer": ["B"],
+    "analysis": "301 是永久重定向，302 才是临时重定向。"
+  }
+]'></textarea>
+
+      <div class="imp-actions">
+        <button class="btn btn-quiet btn-sm" id="btn-sample">填入示例</button>
+        <button class="btn btn-quiet btn-sm" id="btn-clear-text">清空输入</button>
+        <span class="spacer"></span>
+        <button class="btn btn-solid btn-sm" id="btn-parse">解析并加入待导入</button>
+      </div>
+
+      <div class="import-err" id="json-err" hidden></div>
+    </div>
+
+    <!-- 手动单题 -->
+    <div class="imp-pane" id="pane-manual" role="tabpanel" hidden>
+      <div class="field">
+        <span class="field-label">题型</span>
+        <div class="edit-types" id="m-types">
+          <button class="chip" data-etype="single" aria-pressed="true">单选</button>
+          <button class="chip" data-etype="multiple" aria-pressed="false">多选</button>
+          <button class="chip" data-etype="judge" aria-pressed="false">判断</button>
+        </div>
+      </div>
+
+      <label class="field">
+        <span class="field-label">题干</span>
+        <textarea class="textarea" id="m-stem" style="min-height:84px" placeholder="把题目写在这里"></textarea>
+      </label>
+
+      <div class="field">
+        <span class="field-label">选项与正确答案（点亮左侧字母即为答案）</span>
+        <div class="edit-opts" id="m-opts"></div>
+        <button class="btn btn-quiet btn-sm" id="m-add-opt" style="align-self:flex-start;margin-top:4px;">＋ 添加选项</button>
+      </div>
+
+      <label class="field">
+        <span class="field-label">解析（可留空）</span>
+        <textarea class="textarea" id="m-analysis" style="min-height:64px" placeholder="为什么是这个答案"></textarea>
+      </label>
+
+      <div class="import-err" id="m-err" hidden></div>
+
+      <div class="imp-actions">
+        <span class="mono imp-count" id="m-count">待导入 0 题</span>
+        <span class="spacer"></span>
+        <button class="btn btn-ghost btn-sm" id="m-reset">重置表单</button>
+        <button class="btn btn-solid btn-sm" id="m-add">加入待导入</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 右：目标题库 + 待导入 -->
+  <aside class="imp-side">
+    <section class="wb-panel">
+      <div class="wb-head wb-head--tight">
+        <h2>目标题库</h2>
+      </div>
+
+      <label class="field">
+        <span class="sr-only">选择目标题库</span>
+        <select class="select" id="target-bank"></select>
+      </label>
+      <p class="imp-bank-meta" id="target-meta"></p>
+
+      <button class="btn btn-quiet btn-sm" id="btn-new-bank" style="margin-top:10px;align-self:flex-start">＋ 新建题库</button>
+
+      <div class="imp-newbank-form" id="newbank-form" hidden>
+        <input class="input" id="newbank-name" maxlength="20" placeholder="题库名称，如：网络协议自测">
+        <button class="btn btn-solid btn-sm" id="newbank-create">创建</button>
+      </div>
+    </section>
+
+    <section class="wb-panel">
+      <div class="wb-head wb-head--tight">
+        <h2>待导入 <span class="wb-head-count" id="pending-count">0</span></h2>
+        <button class="wb-link" id="btn-clear-pending" hidden>清空</button>
+      </div>
+
+      <div class="pending-list" id="pending-list"></div>
+
+      <button class="btn btn-accent btn-block" id="btn-commit" disabled style="margin-top:14px">导入 0 题</button>
+
+      <div class="import-done" id="import-done" hidden>
+        <p id="done-text"></p>
+        <div class="import-done-actions">
+          <a class="btn btn-ghost btn-sm" id="done-view" href="question.html">去题库查看</a>
+          <a class="btn btn-quiet btn-sm" href="index.html">返回工作台</a>
+        </div>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/import.js"></script>
+</body>
+</html>

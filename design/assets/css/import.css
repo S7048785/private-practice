@@ -1,0 +1,197 @@
+/* ==========================================================================
+   练习簿 · 导入试题页
+   左：两种录入方式（JSON 批量 / 手动单题）
+   右：目标题库 + 待导入清单 + 一次性入库
+   ========================================================================== */
+
+.imp-grid {
+  max-width: 1120px;
+  margin-inline: auto;
+  padding: 20px var(--gutter) 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(320px, .9fr);
+  gap: 26px;
+  align-items: start;
+}
+
+.imp-side {
+  position: sticky;
+  top: 76px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+/* 右侧两块收成卡片，边界更清楚 */
+.imp-side .wb-panel {
+  padding: 14px 15px 16px;
+  background: var(--paper-raise);
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+}
+
+/* —————————————— 方式切换 —————————————— */
+.imp-tabs {
+  display: flex;
+  gap: 8px;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.imp-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-1);
+  font-size: .875rem;
+  color: var(--ink-soft);
+  transition:
+    background var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+.imp-tab:hover { border-color: var(--line-strong); color: var(--ink); }
+.imp-tab[aria-selected="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper-raise);
+}
+.imp-tab-idx {
+  font-size: .625rem;
+  letter-spacing: .06em;
+  opacity: .55;
+}
+
+/* —————————————— 面板 —————————————— */
+.imp-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.imp-pane[hidden] { display: none; }
+
+.imp-hint {
+  font-size: .8125rem;
+  line-height: 1.75;
+  color: var(--muted);
+  max-width: 62ch;
+}
+.imp-hint code {
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: var(--paper-sink);
+  color: var(--ink-soft);
+}
+
+.imp-textarea {
+  min-height: 272px;
+  font-size: .8125rem;
+  line-height: 1.7;
+}
+
+.imp-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.imp-actions .spacer { margin-left: auto; }
+.imp-count {
+  font-size: .6875rem;
+  color: var(--muted);
+  letter-spacing: .04em;
+}
+
+/* —————————————— 目标题库 —————————————— */
+.imp-bank-meta {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: .6875rem;
+  color: var(--muted-2);
+  letter-spacing: .04em;
+}
+
+.imp-newbank-form {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.imp-newbank-form .input {
+  min-height: 36px;
+  flex: 1;
+  min-width: 0;
+  font-size: .8125rem;
+}
+.imp-newbank-form[hidden] { display: none; }
+
+/* —————————————— 待导入清单 —————————————— */
+.pending-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.pending-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.pending-row:last-child { border-bottom: none; }
+.pending-stem {
+  font-size: .8125rem;
+  color: var(--ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pending-del {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-1);
+  color: var(--muted-2);
+  transition: color var(--dur-fast), background var(--dur-fast);
+}
+.pending-del:hover { color: var(--err); background: var(--err-tint); }
+
+/* —————————————— 完成态 —————————————— */
+.import-done {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--ok) 32%, transparent);
+  background: var(--ok-tint);
+  border-radius: var(--r-2);
+}
+.import-done p {
+  font-size: .8125rem;
+  color: var(--ink);
+  line-height: 1.6;
+}
+.import-done-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+.import-done[hidden] { display: none; }
+
+/* —————————————— 响应式 —————————————— */
+@media (max-width: 1040px) {
+  .imp-grid { grid-template-columns: 1fr; }
+  .imp-side { position: static; }
+}
+
+@media (max-width: 720px) {
+  .imp-grid { padding-top: 14px; }
+  .imp-tabs { flex-wrap: wrap; }
+  .imp-textarea { min-height: 220px; }
+  .pending-list { max-height: none; }
+}

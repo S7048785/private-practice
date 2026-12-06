@@ -3,12 +3,11 @@
    ========================================================================== */
 
 (function () {
-  const { BANKS, TYPE_LABEL } = window.PB_DATA;
+  const { TYPE_LABEL } = window.PB_DATA;
   const $ = (s, r = document) => r.querySelector(s);
   const esc = PBUI.escapeHTML;
 
   const draw = { bankId: null, types: new Set(), scope: 'all', count: 10 };
-  let parsedImport = null;
 
   /* 原型演示开关：?empty=1 时强制四个区块进入空状态，方便验收 */
   const FORCE_EMPTY = new URLSearchParams(location.search).get('empty') === '1';
@@ -34,7 +33,7 @@
   function renderStats() {
     const qs = FORCE_EMPTY ? [] : PB.allQuestions();
     const data = [
-      ['题库', FORCE_EMPTY ? 0 : BANKS.length],
+      ['题库', FORCE_EMPTY ? 0 : PB.allBanks().length],
       ['题目', qs.length],
       ['题表', FORCE_EMPTY ? 0 : PB.allSets().length],
       ['收藏', FORCE_EMPTY ? 0 : PB.starred.all().length]
@@ -47,7 +46,7 @@
 
   /* ============================ 题库 ============================ */
   function renderBanks() {
-    const banks = FORCE_EMPTY ? [] : BANKS;
+    const banks = FORCE_EMPTY ? [] : PB.allBanks();
     $('#bank-count').textContent = banks.length;
 
     if (!banks.length) {
@@ -57,7 +56,7 @@
         '<button class="btn btn-ghost btn-sm" data-empty-import>导入第一批题目</button>'
       );
       $('#bank-list').querySelector('[data-empty-import]')
-        .addEventListener('click', () => $('#btn-import').click());
+        .addEventListener('click', () => { location.href = 'import.html'; });
       return;
     }
 
@@ -109,7 +108,7 @@
         '<button class="btn btn-ghost btn-sm" data-empty-import>去导入</button>'
       );
       $('#recent-list').querySelector('[data-empty-import]')
-        .addEventListener('click', () => $('#btn-import').click());
+        .addEventListener('click', () => { location.href = 'import.html'; });
       return;
     }
 
@@ -274,40 +273,7 @@
       </div>
     </div>
 
-    <div class="modal" id="modal-import" hidden>
-      <div class="modal-card modal-card--wide" role="dialog" aria-modal="true" aria-labelledby="import-title">
-        <div class="modal-head">
-          <div>
-            <h2 id="import-title">导入试题</h2>
-            <p>粘贴 JSON 数组，先预览再入库。type 取 single / multiple / judge。</p>
-          </div>
-          <button class="modal-close" data-close aria-label="关闭">✕</button>
-        </div>
-        <div class="modal-body">
-          <label class="field">
-            <span class="field-label">导入到题库</span>
-            <select class="select" id="import-bank"></select>
-          </label>
-          <div class="field">
-            <span class="field-label">JSON 数据</span>
-            <textarea class="textarea" id="import-text" spellcheck="false"
-              placeholder='[{ "type": "single", "stem": "题干", "options": [{ "k": "A", "t": "选项" }], "answer": ["A"], "analysis": "解析" }]'></textarea>
-          </div>
-          <div class="import-err" id="import-err" hidden></div>
-          <div id="import-preview-wrap" hidden>
-            <span class="field-label" style="display:block;margin-bottom:8px;">预览 · 将导入 <b id="import-n">0</b> 题</span>
-            <div class="import-preview" id="import-preview"></div>
-          </div>
-        </div>
-        <div class="modal-foot">
-          <button class="btn btn-quiet btn-sm" id="btn-import-sample">填入示例</button>
-          <span class="spacer"></span>
-          <button class="btn btn-ghost" data-close>取消</button>
-          <button class="btn btn-ghost" id="btn-import-parse">解析预览</button>
-          <button class="btn btn-solid" id="btn-import-confirm" disabled>确认入库</button>
-        </div>
-      </div>
-    </div>`;
+`;
     document.body.insertAdjacentHTML('beforeend', html);
   }
 
@@ -409,136 +375,6 @@
     location.href = 'practice.html';
   }
 
-  /* ============================ 导入逻辑 ============================ */
-  const SAMPLE = JSON.stringify([{
-    type: 'single',
-    stem: 'HTTP 状态码 404 表示什么？',
-    options: [
-      { k: 'A', t: '请求成功' },
-      { k: 'B', t: '资源不存在' },
-      { k: 'C', t: '服务器内部错误' },
-      { k: 'D', t: '权限不足' }
-    ],
-    answer: ['B'],
-    analysis: '404 Not Found 表示服务器能响应，但找不到对应资源；403 才是权限不足。'
-  }], null, 2);
-
-  function bindImport() {
-    const modal = $('#modal-import');
-    const text = $('#import-text');
-    const errBox = $('#import-err');
-    const preview = $('#import-preview');
-    const previewWrap = $('#import-preview-wrap');
-    const confirm = $('#btn-import-confirm');
-
-    $('#import-bank').innerHTML = BANKS.map(b =>
-      `<option value="${b.id}">${esc(b.name)}</option>`).join('');
-
-    $('#btn-import').addEventListener('click', () => {
-      errBox.hidden = true;
-      PBUI.openModal(modal);
-    });
-
-    $('#btn-import-sample').addEventListener('click', () => {
-      text.value = SAMPLE;
-      doParse();
-    });
-
-    text.addEventListener('input', () => {
-      parsedImport = null;
-      confirm.disabled = true;
-      previewWrap.hidden = true;
-      errBox.hidden = true;
-    });
-
-    function doParse() {
-      errBox.hidden = true;
-      previewWrap.hidden = true;
-      confirm.disabled = true;
-      parsedImport = null;
-
-      let raw;
-      try {
-        raw = JSON.parse(text.value.trim());
-      } catch (e) {
-        errBox.textContent = 'JSON 解析失败：' + e.message;
-        errBox.hidden = false;
-        return;
-      }
-      if (!Array.isArray(raw)) raw = [raw];
-
-      const problems = [];
-      const clean = [];
-
-      raw.forEach((item, i) => {
-        const n = i + 1;
-        if (!item || typeof item !== 'object') { problems.push(`第 ${n} 条不是对象`); return; }
-        if (!TYPE_LABEL[item.type]) { problems.push(`第 ${n} 条 type 非法（single / multiple / judge）`); return; }
-        if (!item.stem || typeof item.stem !== 'string') { problems.push(`第 ${n} 条缺少题干 stem`); return; }
-
-        const options = Array.isArray(item.options) && item.options.length
-          ? item.options
-          : (item.type === 'judge' ? [{ k: 'T', t: '正确' }, { k: 'F', t: '错误' }] : null);
-        if (!options) { problems.push(`第 ${n} 条缺少 options`); return; }
-
-        const keys = options.map(o => o && o.k).filter(Boolean);
-        if (keys.length !== options.length) { problems.push(`第 ${n} 条存在缺少 k 的选项`); return; }
-        if (!Array.isArray(item.answer) || !item.answer.length) { problems.push(`第 ${n} 条缺少 answer 数组`); return; }
-        if (!item.answer.every(a => keys.includes(a))) { problems.push(`第 ${n} 条 answer 含不存在的选项键`); return; }
-
-        clean.push({
-          type: item.type,
-          stem: item.stem.trim(),
-          options: options.map(o => ({ k: String(o.k), t: String(o.t || '') })),
-          answer: item.answer.map(String),
-          analysis: item.analysis ? String(item.analysis) : ''
-        });
-      });
-
-      if (problems.length) {
-        errBox.innerHTML = problems.slice(0, 6).map(p => '· ' + esc(p)).join('<br>') +
-          (problems.length > 6 ? `<br>· 另有 ${problems.length - 6} 条问题…` : '');
-        errBox.hidden = false;
-      }
-      if (!clean.length) return;
-
-      parsedImport = clean;
-      $('#import-n').textContent = clean.length;
-      preview.innerHTML = clean.map((q, i) => `
-        <div class="import-row">
-          <span class="idx mono">${PBUI.pad2(i + 1)}</span>
-          <span class="txt" title="${esc(q.stem)}">${esc(q.stem)}</span>
-          <span class="tag">${TYPE_LABEL[q.type]}</span>
-        </div>`).join('');
-      previewWrap.hidden = false;
-      confirm.disabled = false;
-      confirm.textContent = `确认入库（${clean.length} 题）`;
-    }
-
-    $('#btn-import-parse').addEventListener('click', doParse);
-
-    confirm.addEventListener('click', () => {
-      if (!parsedImport) return;
-      const bankId = $('#import-bank').value || 'net';
-      const stamp = Date.now().toString(36);
-      const toAdd = parsedImport.map((q, i) => Object.assign({}, q, {
-        id: `${bankId}-imp-${stamp}-${i}`,
-        bank: bankId,
-        sets: [],
-        addedAt: Date.now() - i          /* 同批导入按顺序微差，保证顺序稳定 */
-      }));
-      PB.addQuestions(toAdd);
-      PBUI.closeModal(modal);
-      text.value = '';
-      previewWrap.hidden = true;
-      confirm.disabled = true;
-      confirm.textContent = '确认入库';
-      PBUI.toast(`已导入 ${toAdd.length} 题到「${PB.bankById(bankId).name}」`);
-      renderBanks();
-      renderStats();
-    });
-  }
-
   /* ============================ 启动 ============================ */
   document.addEventListener('DOMContentLoaded', () => {
     mountModals();
@@ -548,7 +384,6 @@
     renderRecent();
     renderHistory();
     renderSets();
-    bindImport();
     $('#draw-start').addEventListener('click', startDraw);
     $('#draw-range').addEventListener('input', (e) => {
       draw.count = Number(e.target.value);

@@ -14,6 +14,7 @@ window.PB = (function () {
     result: 'pb.result',
     practiced: 'pb.practiced',
     deleted: 'pb.deleted',
+    banks: 'pb.banks',
     edits: 'pb.edits',
     pageSize: 'pb.pageSize'
   };
@@ -125,8 +126,26 @@ window.PB = (function () {
     return set;
   }
 
-  /* —————————— 题库聚合 —————————— */
-  const bankById = (id) => D.BANKS.find(b => b.id === id);
+  /* —————————— 题库（内置 + 本地新建） —————————— */
+  function allBanks() {
+    return D.BANKS.concat(read(localStorage, K.banks, []));
+  }
+
+  function createBank(name) {
+    const custom = read(localStorage, K.banks, []);
+    const bank = {
+      id: 'bank-' + Date.now().toString(36),
+      name: name.trim(),
+      desc: '本地新建题库',
+      tone: 'ink',
+      custom: true
+    };
+    custom.push(bank);
+    write(localStorage, K.banks, custom);
+    return bank;
+  }
+
+  const bankById = (id) => allBanks().find(b => b.id === id);
   const bankQuestions = (bankId) => allQuestions().filter(q => q.bank === bankId);
   const setQuestions = (setId) => {
     const s = setById(setId);
@@ -174,7 +193,7 @@ window.PB = (function () {
     theme, starred,
     allQuestions, byId, byIds, addQuestions, deleteQuestions, updateQuestion, pageSize,
     allSets, setById, createSet,
-    bankById, bankQuestions, setQuestions, typeCounts,
+    bankById, allBanks, createBank, bankQuestions, setQuestions, typeCounts,
     session, result, isCorrect, normalize,
     practiced
   };

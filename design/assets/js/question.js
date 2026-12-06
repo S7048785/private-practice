@@ -3,7 +3,7 @@
    ========================================================================== */
 
 (function () {
-  const { BANKS, TYPE_LABEL } = window.PB_DATA;
+  const { TYPE_LABEL } = window.PB_DATA;
   const $ = (s, r = document) => r.querySelector(s);
   const esc = PBUI.escapeHTML;
 
@@ -29,7 +29,7 @@
 
     $('#f-bank').innerHTML =
       `<option value="all">全部题库</option>` +
-      BANKS.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('');
+      PB.allBanks().map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('');
     $('#f-bank').value = state.bank;
 
     $('#f-set').innerHTML =
@@ -67,9 +67,9 @@
     filtered = list;
 
     $('#total-count').textContent = list.length;
-    $('#crumb').textContent = state.bank === 'all'
-      ? '全部题库'
-      : PB.bankById(state.bank).name;
+    const bankObj = state.bank === 'all' ? null : PB.bankById(state.bank);
+    $('#crumb').textContent = bankObj ? bankObj.name : '全部题库';
+    $('#btn-import').href = bankObj ? `import.html?bank=${bankObj.id}` : 'import.html';
 
     /* 深链题目若不在当前页，先把页码翻到它所在的那一页 */
     const target = state.deepLink && filtered.find(q => q.id === state.deepLink);
@@ -572,134 +572,6 @@
     $('#edit-save').addEventListener('click', saveEdit);
   }
 
-  /* —————————— 导入 —————————— */
-  const SAMPLE = JSON.stringify([{
-    type: 'single',
-    stem: 'HTTP 状态码 404 表示什么？',
-    options: [
-      { k: 'A', t: '请求成功' },
-      { k: 'B', t: '资源不存在' },
-      { k: 'C', t: '服务器内部错误' },
-      { k: 'D', t: '权限不足' }
-    ],
-    answer: ['B'],
-    analysis: '404 Not Found 表示服务器能响应，但找不到对应资源；403 才是权限不足。'
-  }], null, 2);
-
-  let parsed = null;
-
-  function bindImport() {
-    const modal = $('#modal-import');
-    const text = $('#import-text');
-    const errBox = $('#import-err');
-    const preview = $('#import-preview');
-    const previewWrap = $('#import-preview-wrap');
-    const confirm = $('#btn-import-confirm');
-
-    $('#btn-import').addEventListener('click', () => {
-      errBox.hidden = true;
-      PBUI.openModal(modal);
-    });
-
-    $('#btn-import-sample').addEventListener('click', () => {
-      text.value = SAMPLE;
-      doParse();
-    });
-
-    text.addEventListener('input', () => {
-      parsed = null;
-      confirm.disabled = true;
-      previewWrap.hidden = true;
-      errBox.hidden = true;
-    });
-
-    function doParse() {
-      errBox.hidden = true;
-      previewWrap.hidden = true;
-      confirm.disabled = true;
-      parsed = null;
-
-      let raw;
-      try {
-        raw = JSON.parse(text.value.trim());
-      } catch (e) {
-        errBox.textContent = 'JSON 解析失败：' + e.message;
-        errBox.hidden = false;
-        return;
-      }
-      if (!Array.isArray(raw)) raw = [raw];
-
-      const problems = [];
-      const clean = [];
-
-      raw.forEach((item, i) => {
-        const n = i + 1;
-        if (!item || typeof item !== 'object') { problems.push(`第 ${n} 条不是对象`); return; }
-        const type = item.type;
-        if (!TYPE_LABEL[type]) { problems.push(`第 ${n} 条 type 非法（应为 single / multiple / judge）`); return; }
-        if (!item.stem || typeof item.stem !== 'string') { problems.push(`第 ${n} 条缺少题干 stem`); return; }
-
-        let options = Array.isArray(item.options) && item.options.length
-          ? item.options
-          : (type === 'judge' ? [{ k: 'T', t: '正确' }, { k: 'F', t: '错误' }] : null);
-        if (!options) { problems.push(`第 ${n} 条缺少 options`); return; }
-        const keys = options.map(o => o && o.k).filter(Boolean);
-        if (keys.length !== options.length) { problems.push(`第 ${n} 条存在缺少 k 的选项`); return; }
-        if (!Array.isArray(item.answer) || !item.answer.length) { problems.push(`第 ${n} 条缺少 answer 数组`); return; }
-        if (!item.answer.every(a => keys.includes(a))) { problems.push(`第 ${n} 条 answer 含不存在的选项键`); return; }
-
-        clean.push({
-          type,
-          stem: item.stem.trim(),
-          options: options.map(o => ({ k: String(o.k), t: String(o.t || '') })),
-          answer: item.answer.map(String),
-          analysis: item.analysis ? String(item.analysis) : ''
-        });
-      });
-
-      if (problems.length) {
-        errBox.innerHTML = problems.slice(0, 6).map(p => '· ' + esc(p)).join('<br>') +
-          (problems.length > 6 ? `<br>· 另有 ${problems.length - 6} 条问题…` : '');
-        errBox.hidden = false;
-      }
-
-      if (!clean.length) return;
-
-      parsed = clean;
-      $('#import-n').textContent = clean.length;
-      preview.innerHTML = clean.map((q, i) => `
-        <div class="import-row">
-          <span class="idx mono">${PBUI.pad2(i + 1)}</span>
-          <span class="txt" title="${esc(q.stem)}">${esc(q.stem)}</span>
-          <span class="tag">${TYPE_LABEL[q.type]}</span>
-        </div>`).join('');
-      previewWrap.hidden = false;
-      confirm.disabled = false;
-      confirm.textContent = `确认入库（${clean.length} 题）`;
-    }
-
-    $('#btn-import-parse').addEventListener('click', doParse);
-
-    confirm.addEventListener('click', () => {
-      if (!parsed) return;
-      const bankId = state.bank === 'all' ? 'net' : state.bank;
-      const stamp = Date.now().toString(36);
-      const toAdd = parsed.map((q, i) => Object.assign({}, q, {
-        id: `${bankId}-imp-${stamp}-${i}`,
-        bank: bankId,
-        sets: [],
-        addedAt: Date.now() - i
-      }));
-      PB.addQuestions(toAdd);
-      PBUI.closeModal(modal);
-      text.value = '';
-      previewWrap.hidden = true;
-      confirm.disabled = true;
-      PBUI.toast(`已导入 ${toAdd.length} 题到「${PB.bankById(bankId).name}」`);
-      apply();
-    });
-  }
-
   /* —————————— 启动 —————————— */
   document.addEventListener('DOMContentLoaded', () => {
     initFilters();
@@ -707,6 +579,5 @@
     bindBulk();
     bindPager();
     bindEdit();
-    bindImport();
   });
 })();

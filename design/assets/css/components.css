@@ -107,6 +107,7 @@
 }
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+.btn[hidden] { display: none; }
 
 .btn-solid {
   background: var(--ink);

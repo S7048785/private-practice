@@ -33,10 +33,10 @@
     <span class="topbar-title" id="crumb">题库</span>
     <div class="topbar-actions">
       <button class="icon-btn" data-action="toggle-theme" aria-label="切换主题"></button>
-      <button class="btn btn-ghost btn-sm" id="btn-import">
+      <a class="btn btn-ghost btn-sm" id="btn-import" href="import.html">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 16V4M7.5 8.5L12 4l4.5 4.5M4.5 16v2.5A1.5 1.5 0 006 20h12a1.5 1.5 0 001.5-1.5V16" stroke-linecap="round" stroke-linejoin="round"/></svg>
         导入试题
-      </button>
+      </a>
     </div>
   </div>
 </header>
@@ -132,47 +132,6 @@
     <span class="spacer"></span>
     <button class="btn btn-ghost" id="btn-add-set" disabled>加入题表</button>
     <button class="btn btn-accent" id="btn-practice" disabled>立即练习</button>
-  </div>
-</div>
-
-<!-- ——————————————— 导入试题弹窗 ——————————————— -->
-<div class="modal" id="modal-import" hidden>
-  <div class="modal-card modal-card--wide" role="dialog" aria-modal="true" aria-labelledby="import-title">
-    <div class="modal-head">
-      <div>
-        <h2 id="import-title">导入试题</h2>
-        <p>粘贴 JSON 数组，先预览再入库。题型的 type 取 single / multiple / judge。</p>
-      </div>
-      <button class="modal-close" data-close aria-label="关闭">✕</button>
-    </div>
-    <div class="modal-body">
-      <div class="field">
-        <span class="field-label">JSON 数据</span>
-        <textarea class="textarea" id="import-text" spellcheck="false" data-autofocus
-          placeholder='[
-  {
-    "type": "single",
-    "stem": "TCP 三次握手的主要目的是什么？",
-    "options": [{ "k": "A", "t": "提升传输速率" }, { "k": "B", "t": "确认双方收发能力并同步序列号" }],
-    "answer": ["B"],
-    "analysis": "三次握手让双方确认对方可收发，同时交换初始序列号。"
-  }
-]'></textarea>
-      </div>
-      <div class="import-err" id="import-err" hidden></div>
-      <div id="import-preview-wrap" hidden>
-        <span class="field-label" style="display:block;margin-bottom:8px;">预览 · 将导入 <b id="import-n">0</b> 题</span>
-        <div class="import-preview" id="import-preview"></div>
-      </div>
-      <p class="modal-note">原型说明：导入的题目写入 localStorage，追加到当前题库末尾。</p>
-    </div>
-    <div class="modal-foot">
-      <button class="btn btn-quiet btn-sm" id="btn-import-sample">填入示例</button>
-      <span class="spacer"></span>
-      <button class="btn btn-ghost" data-close>取消</button>
-      <button class="btn btn-ghost" id="btn-import-parse">解析预览</button>
-      <button class="btn btn-solid" id="btn-import-confirm" disabled>确认入库</button>
-    </div>
   </div>
 </div>
 
