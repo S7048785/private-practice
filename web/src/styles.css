@@ -1,117 +1,204 @@
-/* 顺序不能变：
-   1. layer.css 先声明 ui-sdk 层，保证任何样式都能覆盖它
-   2. tailwindcss 定义 theme/base/components/utilities 四层
-   3. web.css 进 components 层 —— 在 base 之上、utilities 之下，utility class 永远赢 */
-@import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
-@import "@ui-sdk/core/web.css" layer(components);
+
+@custom-variant dark (&:is(.dark *));
 
 /* ==========================================================================
-   纸本编辑风调色板：搬自 design/assets/css/tokens.css
-   暖纸底 + 暖墨字 + 单一烧橙强调；语义色只服务「对 / 错 / 收藏」。
-   全部写成 light-dark() 双值，配合下面的 color-scheme 规则跟随深浅色。
+   纸本编辑风：把 design/assets/css/tokens.css 的调色板映射到 shadcn/coss 的变量名，
+   这样 coss 的 Button / Dialog / ToggleGroup / Badge 不用改就能吃到纸本配色。
+   深色走 .dark 类（coss 的约定），不用 light-dark()。
    ========================================================================== */
 :root {
-  /* 表面 */
-  --pb-paper: light-dark(#f4eee2, #17130f);
-  --pb-paper-raise: light-dark(#fcf8ef, #211c17);
-  --pb-paper-sink: light-dark(#ebe3d3, #120f0c);
+  color-scheme: light;
 
-  /* 文字 */
-  --pb-ink: light-dark(#191512, #f3ecdf);
-  --pb-ink-soft: light-dark(#3d3730, #d6cbba);
-  --pb-muted: light-dark(#7b7264, #9e9384);
-  --pb-muted-2: light-dark(#9c9282, #7c7264);
+  --background: #f4eee2;
+  --foreground: #191512;
+  --card: #fcf8ef;
+  --card-foreground: #191512;
+  --popover: #fcf8ef;
+  --popover-foreground: #191512;
 
-  /* 线 */
-  --pb-line: light-dark(#dad0be, #362f27);
-  --pb-line-strong: light-dark(#b7aa94, #4b4238);
+  /* 原型的 --ink-soft：次文字色，比主墨浅、比 muted 深，用于题干/列表正文 */
+  --foreground-soft: #3d3730;
 
-  /* 强调：只给关键动作与计数 */
-  --pb-accent: light-dark(#c2410c, #e9773e);
-  --pb-accent-ink: light-dark(#8c2e06, #f2a075);
-  --pb-accent-tint: light-dark(rgba(194, 65, 12, 0.1), rgba(233, 119, 62, 0.14));
+  --primary: #191512;
+  --primary-foreground: #fcf8ef;
+  --secondary: #ebe3d3;
+  --secondary-foreground: #3d3730;
 
-  /* 语义 */
-  --pb-ok: light-dark(#16653f, #5fb388);
-  --pb-err: light-dark(#9e2b21, #e08373);
-  --pb-warn: light-dark(#c08a00, #e0b33a);
+  --muted: #ebe3d3;
+  --muted-foreground: #7b7264;
+  --accent: #ebe3d3;
+  --accent-foreground: #191512;
 
-  /* 阴影：带环境色，不用纯黑。
-     这里不能用 light-dark()：它是颜色函数，包整条 shadow 列表会失效
-     （lightningcss 会把 light-dark 改写成空格拼接，放进 box-shadow 直接非法），
-     所以深色值在文件末尾用「系统深色 + 显式深色」两处覆盖。 */
-  --pb-shadow-1: 0 1px 0 rgba(25, 21, 18, 0.04);
-  --pb-shadow-2:
-    0 6px 20px -8px rgba(58, 42, 24, 0.22),
-    0 1px 2px rgba(58, 42, 24, 0.08);
-  --pb-shadow-3:
-    0 28px 64px -20px rgba(48, 34, 18, 0.4),
-    0 2px 8px rgba(48, 34, 18, 0.1);
+  --destructive: #9e2b21;
+  --destructive-foreground: #8c2e06;
+  --info: #2f6fa8;
+  --info-foreground: #1f4f79;
+  --success: #16653f;
+  --success-foreground: #14563a;
+  --warning: #c08a00;
+  --warning-foreground: #8a6200;
 
-  /* 字体：标题走衬线（纸本），元信息走等宽 */
-  --pb-font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STZhongsong",
-    "SimSun", serif;
-  --pb-font-body: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei",
+  --border: #dad0be;
+  --input: #b7aa94;
+  --ring: #b7aa94;
+
+  /* 纸本独有的补充 token：烧橙强调色、最弱一档的元信息文字 */
+  --brand: #c2410c;
+  --brand-foreground: #fcf8ef;
+  --faint: #9c9282;
+
+  /* 原型的纸本圆角偏小（r-1=3px），对应 coss 的 --radius */
+  --radius: 3px;
+
+  --pb-shadow-2: 0 6px 20px -8px rgba(58, 42, 24, 0.22), 0 1px 2px rgba(58, 42, 24, 0.08);
+  --pb-shadow-3: 0 28px 64px -20px rgba(48, 34, 18, 0.4), 0 2px 8px rgba(48, 34, 18, 0.1);
+
+  --font-sans: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei",
     "Helvetica Neue", sans-serif;
-  --pb-font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas,
+  --font-heading: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STZhongsong", "SimSun",
+    serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas,
     monospace;
-
-  /* 覆盖 ui-sdk 的默认灰调：Button / Dialog / Toggle / SegmentedControl 全部跟着变纸本风。
-     这是「用原型样式覆盖 ui-sdk」的落点 —— 组件内部只认 --ui-*，不用逐个改组件。 */
-  --ui-background: var(--pb-paper);
-  --ui-foreground: var(--pb-ink);
-  --ui-muted: var(--pb-paper-sink);
-  --ui-muted-foreground: var(--pb-muted);
-  --ui-border: var(--pb-line);
-  --ui-input: var(--pb-line-strong);
-  --ui-primary: var(--pb-ink);
-  --ui-primary-foreground: var(--pb-paper-raise);
-  --ui-destructive: var(--pb-err);
-  --ui-ring: var(--pb-line-strong);
-  --ui-overlay: light-dark(rgba(25, 21, 18, 0.35), rgba(0, 0, 0, 0.62));
-  --ui-radius: 3px;
-  --ui-font-sans: var(--pb-font-body);
-  --ui-font-mono: var(--pb-font-mono);
-  --ui-font-size: 0.875rem;
 }
 
-/* 把 token 映射成 Tailwind 主题变量：组件里只写 bg-paper / text-ink / border-line。
-   inline 是必须的，否则 token 会在 :root 被提前求值，light-dark() 不跟随系统切换。 */
+.dark {
+  color-scheme: dark;
+
+  --background: #17130f;
+  --foreground: #f3ecdf;
+  --card: #211c17;
+  --card-foreground: #f3ecdf;
+  --popover: #211c17;
+  --popover-foreground: #f3ecdf;
+
+  --foreground-soft: #d6cbba;
+
+  --primary: #f3ecdf;
+  --primary-foreground: #211c17;
+  --secondary: #120f0c;
+  --secondary-foreground: #d6cbba;
+
+  --muted: #120f0c;
+  --muted-foreground: #a89d8f;
+  --accent: #2c2620;
+  --accent-foreground: #f3ecdf;
+
+  --destructive: #e08373;
+  --destructive-foreground: #f2a075;
+  --info: #7fb3dd;
+  --info-foreground: #a9cbe8;
+  --success: #5fb388;
+  --success-foreground: #8acbaa;
+  --warning: #e0b33a;
+  --warning-foreground: #edcb7f;
+
+  --border: #362f27;
+  --input: #4b4238;
+  --ring: #4b4238;
+
+  --brand: #e9773e;
+  --brand-foreground: #17130f;
+  --faint: #8a8073;
+
+  --pb-shadow-2: 0 8px 24px -10px rgba(0, 0, 0, 0.6), 0 1px 2px rgba(0, 0, 0, 0.4);
+  --pb-shadow-3: 0 30px 70px -24px rgba(0, 0, 0, 0.8), 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
 @theme inline {
-  --color-background: var(--ui-background);
-  --color-foreground: var(--ui-foreground);
-  --color-muted: var(--ui-muted);
-  --color-muted-foreground: var(--ui-muted-foreground);
-  --color-border: var(--ui-border);
-  --color-input: var(--ui-input);
-  --color-primary: var(--ui-primary);
-  --color-primary-foreground: var(--ui-primary-foreground);
-  --color-destructive: var(--ui-destructive);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-foreground-soft: var(--foreground-soft);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
 
-  --color-paper: var(--pb-paper);
-  --color-raise: var(--pb-paper-raise);
-  --color-sink: var(--pb-paper-sink);
-  --color-ink: var(--pb-ink);
-  --color-ink-soft: var(--pb-ink-soft);
-  --color-faint: var(--pb-muted-2);
-  --color-line: var(--pb-line);
-  --color-line-strong: var(--pb-line-strong);
-  --color-accent: var(--pb-accent);
-  --color-accent-ink: var(--pb-accent-ink);
-  --color-accent-tint: var(--pb-accent-tint);
-  --color-ok: var(--pb-ok);
-  --color-err: var(--pb-err);
-  --color-warn: var(--pb-warn);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
 
-  --radius-ui: var(--ui-radius);
-  --font-sans: var(--pb-font-body);
-  --font-display: var(--pb-font-display);
-  --font-mono: var(--pb-font-mono);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-faint: var(--faint);
+
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: calc(var(--radius) - 1px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --font-sans: var(--font-sans);
+  --font-heading: var(--font-heading);
+  --font-mono: var(--font-mono);
+
+  --animate-skeleton: skeleton 2s -1s infinite linear;
+  --animate-caret-blink: 1s ease-out infinite caret-blink;
+  --animate-toast-success-odd: toast-success-odd 0.32s cubic-bezier(0.5, 1, 0.89, 1);
+  --animate-toast-success-even: toast-success-even 0.32s cubic-bezier(0.5, 1, 0.89, 1);
+  --animate-toast-error-odd: toast-error-odd 0.28s cubic-bezier(0.5, 1, 0.89, 1);
+  --animate-toast-error-even: toast-error-even 0.28s cubic-bezier(0.5, 1, 0.89, 1);
+
+  @keyframes skeleton {
+    to {
+      background-position: -200% 0;
+    }
+  }
+  @keyframes caret-blink {
+    0%, 70%, to {
+      opacity: 1;
+    }
+    20%, 50% {
+      opacity: 0;
+    }
+  }
+  @keyframes toast-success-odd {
+    0% { scale: 1; }
+    30% { scale: 1.025; }
+    60% { scale: 0.99; }
+    100% { scale: 1; }
+  }
+  @keyframes toast-error-odd {
+    0% { translate: 0 0; }
+    25% { translate: -3px 0; }
+    50% { translate: 3px 0; }
+    75% { translate: -3px 0; }
+    100% { translate: 0 0; }
+  }
+  @keyframes toast-success-even {
+    0% { scale: 1; }
+    30% { scale: 1.025; }
+    60% { scale: 0.99; }
+    100% { scale: 1; }
+  }
+  @keyframes toast-error-even {
+    0% { translate: 0 0; }
+    25% { translate: -3px 0; }
+    50% { translate: 3px 0; }
+    75% { translate: -3px 0; }
+    100% { translate: 0 0; }
+  }
 }
 
-/* 字号刻度整体上调一档：正文 12→13、标题 14→15，小号元信息 10→11。
-   改这里而不是逐处写死 px，后面新增的 text-xs / text-sm 自动跟着走。 */
+/* 字号刻度整体上调一档：正文 12→13、标题 14→15，小号元信息 10→11。 */
 @theme {
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.55;
@@ -121,49 +208,8 @@
   --text-base--line-height: 1.65;
 }
 
-/* 深浅色：data-color-scheme 只改 color-scheme，上面所有 light-dark() 自动跟随。
-   这三条不在任何 layer 里，能压过 web.css 里 @layer ui-sdk 的 :root 默认值。 */
-:root,
-[data-color-scheme='system'] {
-  color-scheme: light dark;
-}
-
-[data-color-scheme='light'] {
-  color-scheme: light;
-}
-
-[data-color-scheme='dark'] {
-  color-scheme: dark;
-}
-
-/* 深色下的阴影：跟随系统深色（且没被显式设成浅色）时用媒体查询，
-   用户手动选深色时用属性选择器。两处必须写同样的值。 */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-color-scheme='light']) {
-    --pb-shadow-1: 0 1px 0 rgba(0, 0, 0, 0.3);
-    --pb-shadow-2:
-      0 8px 24px -10px rgba(0, 0, 0, 0.6),
-      0 1px 2px rgba(0, 0, 0, 0.4);
-    --pb-shadow-3:
-      0 30px 70px -24px rgba(0, 0, 0, 0.8),
-      0 2px 8px rgba(0, 0, 0, 0.5);
-  }
-}
-
-[data-color-scheme='dark'] {
-  --pb-shadow-1: 0 1px 0 rgba(0, 0, 0, 0.3);
-  --pb-shadow-2:
-    0 8px 24px -10px rgba(0, 0, 0, 0.6),
-    0 1px 2px rgba(0, 0, 0, 0.4);
-  --pb-shadow-3:
-    0 30px 70px -24px rgba(0, 0, 0, 0.8),
-    0 2px 8px rgba(0, 0, 0, 0.5);
-}
-
-/* 切主题的那一下只允许几何/透明度过渡，颜色一律瞬间切换。
-   否则带 transition-colors 的按钮/标签会把 color / background-color 也补间一次，
-   而页面其它元素是瞬间换色 —— 看起来就是「按钮文字慢半拍」。
-   不用 transition:none，是为了保住切换器指示条的滑动动画（left/width）。 */
+/* 切主题的那一下只允许几何/透明度过渡，颜色一律瞬间切换，
+   否则带 transition-colors 的按钮会比页面其它元素慢半拍。 */
 html[data-switching-theme] *,
 html[data-switching-theme] *::before,
 html[data-switching-theme] *::after {
@@ -178,8 +224,8 @@ body,
 
 body {
   margin: 0;
-  background: var(--pb-paper);
-  color: var(--pb-ink);
-  font-family: var(--pb-font-body);
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }

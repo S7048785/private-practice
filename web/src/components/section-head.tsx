@@ -15,14 +15,14 @@ export function SectionHead({
   hint?: string
 }) {
   return (
-    <div className="mb-2.5 flex items-baseline gap-2 border-b border-line pb-2">
+    <div className="mb-2.5 flex items-baseline gap-2 border-b border-border pb-2">
       <h2
         id={id}
-        className="flex items-baseline gap-1.5 font-display text-sm font-semibold tracking-[.08em] text-ink"
+        className="flex items-baseline gap-1.5 font-heading text-sm font-semibold tracking-[.08em] text-foreground"
       >
         {title}
         {count !== undefined ? (
-          <span className="font-mono text-[11px] font-normal tabular-nums text-accent">
+          <span className="font-mono text-[11px] font-normal tabular-nums text-brand">
             {count}
           </span>
         ) : null}

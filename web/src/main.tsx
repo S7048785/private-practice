@@ -1,8 +1,7 @@
 import { RouterProvider, createRouter } from '@tanstack/react-router'
-import { Preferences } from '@ui-sdk/react/preferences'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { colorScheme } from './lib/color-scheme'
+import { applyTheme, readTheme } from './lib/theme'
 import { routeTree } from './routeTree.gen'
 import './styles.css'
 
@@ -19,13 +18,14 @@ declare module '@tanstack/react-router' {
   }
 }
 
+// index.html 里的内联脚本已经设过一次，这里兜底（SSR/脚本被 CSP 拦掉的情况）
+applyTheme(readTheme())
+
 const rootElement = document.getElementById('root')
 if (!rootElement) throw new Error('index.html 缺少 #root 挂载点')
 
 createRoot(rootElement).render(
   <StrictMode>
-    <Preferences preferences={[colorScheme]}>
-      <RouterProvider router={router} />
-    </Preferences>
+    <RouterProvider router={router} />
   </StrictMode>,
 )
