@@ -21,5 +21,14 @@ server/data/
 Thumbs.db
 desktop.ini
 
+# Agent skill 锁文件与旧目录（skill 本体在 .agents/，锁文件由 CLI 生成）
+skills-lock.json.lock
+web/.agents/
+web/skills-lock.json
+.claude/
+
+# 断链的 coss 孤儿组件（引用了未安装的 skeleton/segmented-control，本项目不用）
+web/src/components/ui/*.bak
+
 # 日志
 *.log
