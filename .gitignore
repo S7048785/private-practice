@@ -5,6 +5,7 @@
 node_modules/
 dist/
 build/
+web/.tanstack/
 
 # 本地数据库（SQLite 数据文件与 WAL，不入库；迁移 SQL 在 server/drizzle 里）
 server/data/

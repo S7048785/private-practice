@@ -1,0 +1,75 @@
+/* 顺序不能变：
+   1. layer.css 先声明 ui-sdk 层，保证任何样式都能覆盖它
+   2. tailwindcss 定义 theme/base/components/utilities 四层
+   3. web.css 进 components 层 —— 在 base 之上、utilities 之下，utility class 永远赢 */
+@import "@ui-sdk/core/layer.css";
+@import "tailwindcss";
+@import "@ui-sdk/core/web.css" layer(components);
+
+/* 把 ui-sdk 的 --ui-* token 映射成 Tailwind 主题变量：
+   组件里写 bg-background / text-muted-foreground，颜色来源仍然只有 ui-sdk 一份。
+   inline 是必须的，否则 token 会在 :root 被提前求值，light-dark() 不跟随系统切换。 */
+@theme inline {
+  --color-background: var(--ui-background);
+  --color-foreground: var(--ui-foreground);
+  --color-muted: var(--ui-muted);
+  --color-muted-foreground: var(--ui-muted-foreground);
+  --color-border: var(--ui-border);
+  --color-input: var(--ui-input);
+  --color-primary: var(--ui-primary);
+  --color-primary-foreground: var(--ui-primary-foreground);
+  --color-destructive: var(--ui-destructive);
+  --color-ring: var(--ui-ring);
+  --color-overlay: var(--ui-overlay);
+
+  --radius-ui: var(--ui-radius);
+  --font-sans: var(--ui-font-sans);
+  --font-mono: var(--ui-font-mono);
+}
+
+/* 字号刻度整体上调一档：正文 12→13、标题 14→15，小号元信息 10→11。
+   改这里而不是逐处写死 px，后面新增的 text-xs / text-sm 自动跟着走。 */
+@theme {
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.55;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.6;
+  --text-base: 1rem;
+  --text-base--line-height: 1.65;
+}
+
+/* 深浅色：data-color-scheme 只改 color-scheme，ui-sdk 的 --ui-* 全是 light-dark()，
+   所以不需要维护两套色值，浏览器也会顺带把滚动条/表单控件一起切过去。
+   这三条不在任何 layer 里，能压过 web.css 里 @layer ui-sdk 的 :root 默认值。 */
+:root,
+[data-color-scheme='system'] {
+  color-scheme: light dark;
+}
+
+[data-color-scheme='light'] {
+  color-scheme: light;
+}
+
+[data-color-scheme='dark'] {
+  color-scheme: dark;
+}
+
+/* 切主题的那一下只允许几何/透明度过渡，颜色一律瞬间切换。
+   否则带 transition-colors 的按钮/标签会把 color / background-color 也补间一次，
+   而页面其它元素是瞬间换色 —— 看起来就是「按钮文字慢半拍」。
+   不用 transition:none，是为了保住切换器指示条的滑动动画（left/width）。 */
+html[data-switching-theme] *,
+html[data-switching-theme] *::before,
+html[data-switching-theme] *::after {
+  transition-property: left, top, right, bottom, width, height, transform, opacity, box-shadow !important;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+}
