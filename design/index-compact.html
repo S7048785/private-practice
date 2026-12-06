@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>练习簿 · 工作台</title>
+<meta name="description" content="个人题库练习工作台：抽题、整表刷题、最近练习一屏直达。">
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search).get('theme');
+    if (q) { document.documentElement.dataset.theme = q; localStorage.setItem('pb.theme', q); return; }
+    var t = localStorage.getItem('pb.theme');
+    if (!t && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
+    if (t) document.documentElement.dataset.theme = t;
+  })();
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23F4EEE2'/%3E%3Ccircle cx='11.5' cy='11.5' r='3.2' fill='%23C2410C'/%3E%3Ccircle cx='20.5' cy='11.5' r='3' fill='none' stroke='%23191512' stroke-width='1.4'/%3E%3Ccircle cx='11.5' cy='20.5' r='3' fill='none' stroke='%23191512' stroke-width='1.4'/%3E%3Ccircle cx='20.5' cy='20.5' r='3' fill='none' stroke='%23191512' stroke-width='1.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/workbench.css">
+</head>
+<body>
+
+<header class="topbar topbar--compact">
+  <div class="topbar-inner">
+    <a class="brand" href="index-compact.html" aria-label="练习簿 工作台">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="brand-name">练习簿</span>
+    </a>
+    <span class="wb-divider" aria-hidden="true"></span>
+    <dl class="wb-stats" id="wb-stats" aria-label="数据概览"></dl>
+
+    <div class="topbar-actions">
+      <button class="btn btn-solid btn-sm" id="btn-import">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+        导入
+      </button>
+      <button class="icon-btn" data-action="toggle-theme" aria-label="切换主题"></button>
+    </div>
+  </div>
+</header>
+
+<main class="wb-grid">
+  <h1 class="sr-only">练习簿 · 工作台</h1>
+
+  <!-- 左主区：题库 -->
+  <section class="wb-col" aria-labelledby="wb-bank-h">
+    <div class="wb-head">
+      <h2 id="wb-bank-h">题库 <span class="wb-head-count" id="bank-count">0</span></h2>
+      <a class="wb-link" href="question.html">全部题目 →</a>
+    </div>
+    <div class="bank-list" id="bank-list"></div>
+  </section>
+
+  <!-- 右侧栏：最近练习 + 题表 -->
+  <aside class="wb-side">
+    <section class="wb-panel" aria-labelledby="wb-hist-h">
+      <div class="wb-head wb-head--tight">
+        <h2 id="wb-hist-h">最近练习</h2>
+        <span class="wb-hint">点一行回看</span>
+      </div>
+      <div class="mini-list" id="history-list"></div>
+    </section>
+
+    <section class="wb-panel" aria-labelledby="wb-set-h">
+      <div class="wb-head wb-head--tight">
+        <h2 id="wb-set-h">题表 <span class="wb-head-count" id="set-count">0</span></h2>
+        <a class="wb-link" href="question.html" title="去选题页勾选题目，再点「加入题表」">＋ 新建</a>
+      </div>
+      <div class="mini-list" id="set-list"></div>
+    </section>
+  </aside>
+</main>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/workbench.js"></script>
+</body>
+</html>
