@@ -40,6 +40,8 @@
   --warning-foreground: #8a6200;
 
   --border: #dad0be;
+  /* 原型的 --line-strong：比 border 深一档的发丝线（题库卡片 hover、空状态虚线框） */
+  --border-strong: #b7aa94;
   --input: #b7aa94;
   --ring: #b7aa94;
 
@@ -95,6 +97,7 @@
   --warning-foreground: #edcb7f;
 
   --border: #362f27;
+  --border-strong: #4b4238;
   --input: #4b4238;
   --ring: #4b4238;
 
@@ -136,6 +139,7 @@
   --color-warning-foreground: var(--warning-foreground);
 
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-ring: var(--ring);
 
