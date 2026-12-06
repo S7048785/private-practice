@@ -1095,6 +1095,7 @@
 
 /* 题目面板 */
 .qpanel {
+  scroll-margin-top: 74px;      /* 移动端跳题后别被 sticky 顶栏盖住题头 */
   border: 1px solid var(--line);
   border-radius: var(--r-2);
   background: var(--paper-raise);
@@ -1106,6 +1107,8 @@
 .qpanel-head {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  row-gap: 6px;
   gap: var(--sp-3);
   padding: var(--sp-4) var(--sp-6);
   border-bottom: 1px solid var(--line);
@@ -1115,6 +1118,8 @@
   font-size: .8125rem;
   color: var(--muted);
   letter-spacing: .08em;
+  white-space: nowrap;
+  flex: none;
 }
 .qpanel-head .spacer { margin-left: auto; }
 .qpanel-body {
@@ -1245,6 +1250,51 @@
   outline-offset: 2px;
 }
 
+/* 填空题没有选项着色，用一个安静的文字徽标给出单题结论 */
+.q-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 23px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-1);
+  font-family: var(--font-mono);
+  font-size: .6875rem;
+  font-weight: 500;
+  letter-spacing: .04em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+/* 小圆点与左侧题号卡的图例呼应：● 正确 ● 错误 ○ 未答 */
+.q-badge::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.q-badge--ok {
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 55%, transparent);
+  background: var(--ok-tint);
+}
+.q-badge--err {
+  color: var(--err);
+  border-color: color-mix(in srgb, var(--err) 55%, transparent);
+  background: var(--err-tint);
+}
+.q-badge--blank {
+  color: var(--muted);
+  border-color: var(--line);
+  background: var(--paper-sink);
+}
+.q-badge--blank::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
 /* 解析块 */
 .explain {
   margin-top: var(--sp-5);
@@ -1268,6 +1318,7 @@
   align-items: center;
   gap: 6px;
   height: 36px;
+  white-space: nowrap;
   padding: 0 12px;
   border: 1px solid var(--line);
   border-radius: var(--r-1);

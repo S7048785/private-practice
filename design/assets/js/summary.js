@@ -146,6 +146,21 @@
 
     const isText = q.type === 'text';
 
+    /* 选择题的对错由选项颜色承担，填空没有选项，补一个文字徽标 */
+    const badge = $('#q-badge');
+    if (isText) {
+      const map = {
+        right: ['正确', 'ok'],
+        wrong: ['错误', 'err'],
+        blank: ['未作答', 'blank']
+      };
+      badge.textContent = map[st][0];
+      badge.className = `q-badge q-badge--${map[st][1]}`;
+      badge.hidden = false;
+    } else {
+      badge.hidden = true;
+    }
+
     $('#q-body').innerHTML = `
       <p class="stem">${esc(q.stem)}</p>
       <p class="stem-hint">${TYPE_LABEL[q.type]} · 正确答案 ${q.answer.join(' · ')}</p>
