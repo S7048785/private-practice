@@ -197,12 +197,14 @@ web/
 - 无路径别名，相对路径且省略扩展名（`./routeTree.gen`）。**唯一例外**：`vite.config.ts` 里导入 app 代码必须带 `.ts`（Vite 未来的 `configLoader: 'native'` 不支持无扩展名，`tsconfig` 已开 `allowImportingTsExtensions`）。
 - **字号刻度在 `styles.css` 的 `@theme` 里统一改**：`text-xs` = 13px、`text-sm` = 15px、`text-base` = 16px，比 Tailwind 默认各大一档（整体观感偏小，2026-12-07 调过一次）。新增文字一律用 `text-xs / text-sm / text-base`，不要写 `text-[13px]` 这类死值，否则下次调整漏掉。
 - ui-sdk **没有根入口**，必须按子路径导入：`import { Button } from '@ui-sdk/react/button'`；`@ui-sdk/core` 与 `@ui-sdk/react` 版本必须完全一致（peer 依赖），升级时两个一起升。
-- 样式只走 Tailwind：颜色/圆角/字体用 `styles.css` 里映射过的 token（`bg-background`、`text-foreground`、`text-muted-foreground`、`border-border`、`text-destructive`、`rounded-ui`…），**不要在组件里写死色值**。缺 token 就在 `@theme inline` 里加一行映射，不要绕过映射直接写 `var(--ui-*)`。
-- 状态用 Tailwind 变体表达：`data-pressed:`、`data-open:`、`data-disabled:`、`data-starting-style:`、`data-ending-style:`，不要去读内部 state 再拼 class。
-- **配色暂时只用 ui-sdk 默认 token**（中性灰，`light-dark()` 跟随系统）。`design/` 的纸本调色板（暖纸 `#F4EEE2` + 烧橙 `#C2410C` + 衬线标题）**尚未启用**：`styles.css` 现在只做 `--ui-*` → Tailwind 的映射，没有任何自定义色板。要恢复纸本风，就在 `styles.css` 的 `:root` 里覆盖 `--ui-*`、再补一组 `@theme inline` 映射，不要在每个组件里零散改色。
+- 样式只走 Tailwind：颜色/圆角/字体用 `styles.css` 里映射过的 token（`bg-paper`、`text-ink`、`text-muted-foreground`、`border-line`、`text-accent`、`rounded-ui`…），**不要在组件里写死色值**。缺 token 就在 `@theme inline` 里加一行映射，不要绕过映射直接写 `var(--pb-*)`。
+- 配色是原型那套**纸本编辑风**：暖纸底（`#F4EEE2` / 深色 `#17130F`）、暖墨字、单一烧橙强调（`#C2410C`），标题用衬线（`font-display`），元信息用等宽（`font-mono`）。实现方式是在 `styles.css` 的 `:root` 里**覆盖 ui-sdk 的 `--ui-*`**（`--ui-background` → 纸色、`--ui-input` → 线色、`--ui-radius` → 3px 等），所以 ui-sdk 的 Button / Dialog / Toggle / SegmentedControl 自动就是纸本风，不用逐个改组件。
+- 注意 `text-muted` 是**面**色（`--ui-muted` → 纸沉色），文字用 `text-muted-foreground`；最弱一档的元信息用 `text-faint`（原型 `--muted-2`）。写错会变成「浅底浅字看不见」。
+- 阴影不能用 `light-dark()`：它是颜色函数，包整条 shadow 列表会让 `box-shadow` 整条失效；深色值改用 `@media (prefers-color-scheme: dark) :root:not([data-color-scheme='light'])` + `[data-color-scheme='dark']` 两处覆盖。同理，`shadow-[var(--pb-shadow-2)]` 在 Tailwind v4 里不生效，要用任意属性写法 `[box-shadow:var(--pb-shadow-2)]`。
 - 深浅色由 ui-sdk 的 `light-dark()` + `color-scheme` 驱动，切换**不改任何色值**：`createColorScheme`（`src/lib/color-scheme.ts`）把 `light` / `dark` / `system` 写到 `<html data-color-scheme>`，`styles.css` 里三条 `[data-color-scheme=...] { color-scheme: ... }` 决定 `light-dark()` 解析成哪一边。
 - 首屏不能闪：`vite.config.ts` 的 `ui-sdk-preferences` 插件用 `preferencesScript([colorScheme])` 往 `<head>` 最前面塞一段内联脚本，在 React 起来之前就把 `data-color-scheme` 设好。**别删这个插件**，删了用户选深色、系统是浅色时会先白一下。
 - 切换器是 `components/color-scheme-switcher.tsx`（ui-sdk `SegmentedControl`）：指示条位置/尺寸由组件写进 `--segmented-control-indicator-{left,top,width,height}`，样式里只负责把它画出来；选中态用 `aria-checked:` 变体，不是 `data-*`。
+- **`transition-delay` 有坑**：`web.css` 给按钮/菜单项设了 `transition: filter 0s linear 0.3s`（pending 态用），这条简写把 `transition-delay` 定成 **0.3s**。自己加的 `transition-colors` 只覆盖 property/duration/timing，不覆盖 delay，于是 hover 要干等 300ms 才变色。所以按钮和胶囊必须带 `delay-0`，需要 pending 时用 `data-pending:delay-150` 把延迟还给 ui-sdk。
 - **切主题要压制颜色过渡**：`applyColorScheme()` 先给 `<html>` 加 `data-switching-theme`，100ms 后移除；`styles.css` 里这条规则把 `transition-property` 白名单成几何/透明度属性。不这么做，带 `transition-colors` 的按钮会把 `color` / `background-color` 补间 150ms，看起来比其它元素慢半拍。白名单而不是 `transition: none`，是为了保住切换器指示条的滑动动画。
 
 **design/ 原型约定**

@@ -11,11 +11,9 @@ export function EmptyState({
   action?: ReactNode
 }) {
   return (
-    <div className="border border-dashed border-input px-4 py-5 text-center">
-      <strong className="block text-sm font-semibold text-foreground">{title}</strong>
-      <p className="mx-auto mt-1 max-w-[32em] text-xs leading-relaxed text-muted-foreground">
-        {desc}
-      </p>
+    <div className="rounded-ui border border-dashed border-line-strong px-4 py-5 text-center">
+      <strong className="block font-display text-sm font-semibold text-ink">{title}</strong>
+      <p className="mx-auto mt-1 max-w-[32em] text-xs leading-relaxed text-muted-foreground">{desc}</p>
       {action ? <div className="mt-3 flex justify-center">{action}</div> : null}
     </div>
   )

@@ -33,7 +33,7 @@ export const Route = createFileRoute('/')({
 })
 
 const linkClass =
-  'ml-auto font-mono text-xs tracking-wide text-muted-foreground transition-colors hover:text-foreground'
+  'ml-auto font-mono text-[11px] tracking-wide text-muted-foreground transition-colors hover:text-accent'
 
 function HomePage() {
   const { stats, banks, sheets, starred } = Route.useLoaderData()
@@ -43,19 +43,19 @@ function HomePage() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur-md">
         <div className="mx-auto flex min-h-[54px] w-full max-w-[1240px] flex-wrap items-center gap-3.5 px-5 py-1.5 sm:px-8">
           <Link to="/" className="flex flex-none items-center gap-2.5">
-            <span aria-hidden className="grid grid-cols-2 gap-[3px] border border-input p-[5px]">
-              <i className="size-[6px] rounded-full bg-foreground" />
-              <i className="size-[6px] rounded-full border border-input" />
-              <i className="size-[6px] rounded-full border border-input" />
-              <i className="size-[6px] rounded-full border border-input" />
+            <span aria-hidden className="grid grid-cols-2 gap-[3px] border border-line-strong p-[5px] rounded-ui">
+              <i className="size-[6px] rounded-full bg-accent" />
+              <i className="size-[6px] rounded-full border border-line-strong" />
+              <i className="size-[6px] rounded-full border border-line-strong" />
+              <i className="size-[6px] rounded-full border border-line-strong" />
             </span>
-            <span className="text-base font-semibold tracking-wide">练习簿</span>
+            <span className="font-display text-base font-semibold tracking-[.06em]">练习簿</span>
           </Link>
 
-          <span aria-hidden className="hidden h-[18px] w-px bg-border sm:block" />
+          <span aria-hidden className="hidden h-[18px] w-px bg-line sm:block" />
 
           <dl
             aria-label="数据概览"
@@ -70,9 +70,9 @@ function HomePage() {
               ] as const
             ).map(([label, value], index) => (
               <div key={label} className="flex items-baseline gap-[5px]">
-                {index ? <span className="text-input">·</span> : null}
-                <dt className="text-[11px] tracking-[.1em]">{label}</dt>
-                <dd className="font-medium tabular-nums text-foreground">{value}</dd>
+                {index ? <span className="text-line-strong">·</span> : null}
+                <dt className="text-[11px] tracking-[.1em] text-faint">{label}</dt>
+                <dd className="font-medium tabular-nums text-ink">{value}</dd>
               </div>
             ))}
           </dl>
@@ -106,17 +106,17 @@ function HomePage() {
                 {banks.map((bank) => (
                   <article
                     key={bank.id}
-                    className="grid grid-cols-1 items-center gap-3 border border-border bg-background px-3.5 py-2.5 transition-colors hover:bg-muted/40 sm:grid-cols-[minmax(0,1fr)_auto]"
+                    className="grid grid-cols-1 items-center gap-3 border border-line bg-raise px-3.5 py-2.5 transition-[border-color,box-shadow] hover:border-line-strong hover:[box-shadow:var(--pb-shadow-2)] sm:grid-cols-[minmax(0,1fr)_auto] rounded-ui"
                   >
                     <div className="min-w-0">
-                      <h3 className="truncate text-sm text-foreground" title={bank.name}>
+                      <h3 className="truncate text-sm text-ink" title={bank.name}>
                         {bank.name}
                       </h3>
                       <div className="mt-0.5 flex flex-wrap items-baseline gap-1.5 font-mono text-xs text-muted-foreground">
-                        <span className="text-foreground">{bank.questionCount} 题</span>
+                        <span className="text-ink-soft">{bank.questionCount} 题</span>
                         {typeParts(bank.typeCounts).map((part) => (
                           <span key={part.type} className="flex items-baseline gap-1.5">
-                            <span className="text-input">·</span>
+                            <span className="text-line-strong">·</span>
                             <span>
                               {part.label} {part.count}
                             </span>
@@ -163,13 +163,13 @@ function HomePage() {
                   <Link
                     key={question.id}
                     to="/questions"
-                    className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 border-b border-border py-2 transition-colors last:border-b-0 hover:bg-muted/40"
+                    className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 border-b border-line py-2 transition-colors last:border-b-0 hover:bg-raise/60"
                   >
                     {question.type ? <TypeTag type={question.type} /> : null}
-                    <span className="truncate text-sm text-foreground" title={question.stem}>
+                    <span className="truncate text-sm text-ink-soft transition-colors hover:text-ink" title={question.stem}>
                       {question.stem ?? '（无题干）'}
                     </span>
-                    <span className="whitespace-nowrap font-mono text-[11px] text-muted-foreground">
+                    <span className="whitespace-nowrap font-mono text-[11px] text-faint">
                       <span className="hidden sm:inline">
                         {question.bankName ?? bankName.get(question.bankId ?? '') ?? ''} ·{' '}
                       </span>
@@ -202,19 +202,19 @@ function HomePage() {
                     key={practice.publicId}
                     to="/practices/$publicId"
                     params={{ publicId: practice.publicId }}
-                    className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-border py-2.5 transition-colors last:border-b-0 hover:bg-muted/40"
+                    className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-line py-2.5 transition-colors last:border-b-0 hover:bg-raise/60"
                   >
-                    <span className="truncate text-sm text-foreground">
+                    <span className="truncate text-sm text-ink">
                       {practice.name ?? '未命名练习'}
                     </span>
                     <span className="flex items-baseline gap-2 whitespace-nowrap font-mono">
-                      <span className="text-xs text-muted-foreground">
+                      <span className="text-[11px] text-muted-foreground">
                         {practice.correctCount}/{practice.totalCount}
                       </span>
-                      <span className="text-xs tabular-nums text-foreground">
+                      <span className="text-xs tabular-nums text-ink">
                         {practice.accuracy}%
                       </span>
-                      <span className="hidden text-[11px] tracking-wider text-muted-foreground sm:inline">
+                      <span className="hidden text-[11px] tracking-wider text-faint sm:inline">
                         回看
                       </span>
                     </span>
@@ -255,13 +255,13 @@ function HomePage() {
                   <Link
                     key={sheet.id}
                     to="/questions"
-                    className="grid grid-cols-[30px_minmax(0,1fr)_auto] items-center gap-2 border-b border-border py-2.5 transition-colors last:border-b-0 hover:bg-muted/40"
+                    className="grid grid-cols-[30px_minmax(0,1fr)_auto] items-center gap-2 border-b border-line py-2.5 transition-colors last:border-b-0 hover:bg-raise/60"
                   >
-                    <span className="grid h-[22px] w-7 place-items-center border border-input font-mono text-xs tabular-nums text-muted-foreground">
+                    <span className="grid h-[22px] w-7 place-items-center border border-line-strong bg-paper font-mono text-[11px] tabular-nums text-ink-soft rounded-[2px]">
                       {sheet.questionCount}
                     </span>
-                    <span className="truncate text-sm text-foreground">{sheet.name}</span>
-                    <span className="font-mono text-[11px] tracking-wider text-muted-foreground">
+                    <span className="truncate text-sm text-ink">{sheet.name}</span>
+                    <span className="font-mono text-[11px] tracking-wider text-faint">
                       刷 →
                     </span>
                   </Link>
@@ -297,13 +297,13 @@ function HomePage() {
                   <Link
                     key={question.id}
                     to="/questions"
-                    className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 border-b border-border py-2 transition-colors last:border-b-0 hover:bg-muted/40"
+                    className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 border-b border-line py-2 transition-colors last:border-b-0 hover:bg-raise/60"
                   >
                     <TypeTag type={question.type} />
-                    <span className="truncate text-sm text-foreground" title={question.stem}>
+                    <span className="truncate text-sm text-ink-soft transition-colors hover:text-ink" title={question.stem}>
                       {question.stem}
                     </span>
-                    <span className="hidden whitespace-nowrap font-mono text-[11px] text-muted-foreground sm:inline">
+                    <span className="hidden whitespace-nowrap font-mono text-[11px] text-faint sm:inline">
                       {bankName.get(question.bankId) ?? ''}
                     </span>
                   </Link>
@@ -340,9 +340,9 @@ function ErrorPage({ error }: { error: unknown }) {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-2 px-6">
-      <h1 className="text-lg font-semibold">工作台没能载入</h1>
+      <h1 className="font-display text-lg font-semibold">工作台没能载入</h1>
       <p className="text-sm text-muted-foreground">{message}</p>
-      <p className="font-mono text-xs text-muted-foreground">
+      <p className="font-mono text-[11px] text-faint">
         确认后端在跑：cd server && bun run dev（默认 3000）
       </p>
     </div>

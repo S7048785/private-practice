@@ -4,7 +4,7 @@ import { usePreference } from '@ui-sdk/react/preferences'
 import { colorScheme } from '../lib/color-scheme'
 
 const itemClass =
-  'relative z-10 flex h-7 items-center px-2 text-xs text-muted-foreground transition-colors hover:text-foreground aria-checked:text-background'
+  'relative z-10 flex h-7 items-center px-2 text-xs text-muted-foreground transition-colors delay-0 hover:text-ink aria-checked:text-raise'
 
 /**
  * 切主题时先关掉全站过渡，换完色再打开。
@@ -34,9 +34,9 @@ export function ColorSchemeSwitcher() {
       aria-label="配色方案"
       value={value}
       onValueChange={(next) => next && applyColorScheme(next)}
-      className="relative flex items-center border border-border p-0.5"
+      className="relative flex items-center rounded-ui border border-line-strong p-0.5"
     >
-      <SegmentedControlIndicator className="pointer-events-none absolute top-[var(--segmented-control-indicator-top)] left-[var(--segmented-control-indicator-left)] h-[var(--segmented-control-indicator-height)] w-[var(--segmented-control-indicator-width)] bg-foreground opacity-0 transition-[left,width] duration-200 data-[visible]:opacity-100" />
+      <SegmentedControlIndicator className="pointer-events-none absolute top-[var(--segmented-control-indicator-top)] left-[var(--segmented-control-indicator-left)] h-[var(--segmented-control-indicator-height)] w-[var(--segmented-control-indicator-width)] rounded-[2px] bg-ink opacity-0 transition-[left,width] duration-200 data-[visible]:opacity-100" />
       <SegmentedControlItem value="light" className={itemClass}>
         浅色
       </SegmentedControlItem>

@@ -32,7 +32,7 @@ const COUNTS: { value: string; label: string }[] = [
 ]
 
 const chip =
-  'h-8 border-border bg-transparent px-3 text-xs text-muted-foreground transition-colors hover:border-input hover:text-foreground data-pressed:border-foreground data-pressed:bg-foreground data-pressed:text-background'
+  'h-8 rounded-full border border-line bg-transparent px-3 text-xs text-ink-soft transition-colors delay-0 hover:border-line-strong hover:text-ink data-pressed:border-ink data-pressed:bg-ink data-pressed:text-raise'
 
 type Result = { status: 'idle' } | { status: 'pending' } | { status: 'done'; total: number } | { status: 'error'; message: string }
 
@@ -77,17 +77,17 @@ export function DrawDialog({ bank }: { bank: Bank }) {
     <Dialog>
       <DialogTrigger className={solidButton}>抽题</DialogTrigger>
       <DialogBackdrop />
-      <DialogContent className="border border-border bg-background p-5 shadow-[0_28px_64px_-20px_rgba(0,0,0,.35)]">
+      <DialogContent className="rounded-ui border border-line-strong bg-raise p-5 [box-shadow:var(--pb-shadow-3)]">
         <div>
-          <DialogTitle className="text-base font-semibold">抽题练习</DialogTitle>
-          <DialogDescription className="mt-1 font-mono text-xs text-muted-foreground">
+          <DialogTitle className="font-display text-base font-semibold tracking-wide">抽题练习</DialogTitle>
+          <DialogDescription className="mt-1 font-mono text-[11px] text-muted-foreground">
             {bank.name} · 共 {bank.questionCount} 题
           </DialogDescription>
         </div>
 
         <div className="space-y-4">
           <div>
-            <span className="mb-2 block font-mono text-[11px] tracking-[.14em] text-muted-foreground">
+            <span className="mb-2 block font-mono text-[11px] tracking-[.14em] text-faint">
               题型
             </span>
             <ToggleGroup multiple value={types} onValueChange={setTypes} className="flex flex-wrap gap-2">
@@ -101,7 +101,7 @@ export function DrawDialog({ bank }: { bank: Bank }) {
           </div>
 
           <div>
-            <span className="mb-2 block font-mono text-[11px] tracking-[.14em] text-muted-foreground">
+            <span className="mb-2 block font-mono text-[11px] tracking-[.14em] text-faint">
               范围
             </span>
             <ToggleGroup
@@ -118,7 +118,7 @@ export function DrawDialog({ bank }: { bank: Bank }) {
           </div>
 
           <div>
-            <span className="mb-2 block font-mono text-[11px] tracking-[.14em] text-muted-foreground">
+            <span className="mb-2 block font-mono text-[11px] tracking-[.14em] text-faint">
               题量
             </span>
             <ToggleGroup
@@ -136,12 +136,12 @@ export function DrawDialog({ bank }: { bank: Bank }) {
         </div>
 
         {result.status === 'done' ? (
-          <p className="border border-border bg-muted px-3 py-2 text-xs text-foreground">
+          <p className="rounded-ui border border-line bg-paper px-3 py-2 text-xs text-ink-soft">
             已组卷 {result.total} 题。答题页还没做，这次组卷结果不落库。
           </p>
         ) : null}
         {result.status === 'error' ? (
-          <p className="text-xs text-destructive">{result.message}</p>
+          <p className="text-xs text-err">{result.message}</p>
         ) : null}
 
         <div className="flex items-center justify-end gap-2">

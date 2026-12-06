@@ -6,8 +6,77 @@
 @import "tailwindcss";
 @import "@ui-sdk/core/web.css" layer(components);
 
-/* 把 ui-sdk 的 --ui-* token 映射成 Tailwind 主题变量：
-   组件里写 bg-background / text-muted-foreground，颜色来源仍然只有 ui-sdk 一份。
+/* ==========================================================================
+   纸本编辑风调色板：搬自 design/assets/css/tokens.css
+   暖纸底 + 暖墨字 + 单一烧橙强调；语义色只服务「对 / 错 / 收藏」。
+   全部写成 light-dark() 双值，配合下面的 color-scheme 规则跟随深浅色。
+   ========================================================================== */
+:root {
+  /* 表面 */
+  --pb-paper: light-dark(#f4eee2, #17130f);
+  --pb-paper-raise: light-dark(#fcf8ef, #211c17);
+  --pb-paper-sink: light-dark(#ebe3d3, #120f0c);
+
+  /* 文字 */
+  --pb-ink: light-dark(#191512, #f3ecdf);
+  --pb-ink-soft: light-dark(#3d3730, #d6cbba);
+  --pb-muted: light-dark(#7b7264, #9e9384);
+  --pb-muted-2: light-dark(#9c9282, #7c7264);
+
+  /* 线 */
+  --pb-line: light-dark(#dad0be, #362f27);
+  --pb-line-strong: light-dark(#b7aa94, #4b4238);
+
+  /* 强调：只给关键动作与计数 */
+  --pb-accent: light-dark(#c2410c, #e9773e);
+  --pb-accent-ink: light-dark(#8c2e06, #f2a075);
+  --pb-accent-tint: light-dark(rgba(194, 65, 12, 0.1), rgba(233, 119, 62, 0.14));
+
+  /* 语义 */
+  --pb-ok: light-dark(#16653f, #5fb388);
+  --pb-err: light-dark(#9e2b21, #e08373);
+  --pb-warn: light-dark(#c08a00, #e0b33a);
+
+  /* 阴影：带环境色，不用纯黑。
+     这里不能用 light-dark()：它是颜色函数，包整条 shadow 列表会失效
+     （lightningcss 会把 light-dark 改写成空格拼接，放进 box-shadow 直接非法），
+     所以深色值在文件末尾用「系统深色 + 显式深色」两处覆盖。 */
+  --pb-shadow-1: 0 1px 0 rgba(25, 21, 18, 0.04);
+  --pb-shadow-2:
+    0 6px 20px -8px rgba(58, 42, 24, 0.22),
+    0 1px 2px rgba(58, 42, 24, 0.08);
+  --pb-shadow-3:
+    0 28px 64px -20px rgba(48, 34, 18, 0.4),
+    0 2px 8px rgba(48, 34, 18, 0.1);
+
+  /* 字体：标题走衬线（纸本），元信息走等宽 */
+  --pb-font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STZhongsong",
+    "SimSun", serif;
+  --pb-font-body: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei",
+    "Helvetica Neue", sans-serif;
+  --pb-font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas,
+    monospace;
+
+  /* 覆盖 ui-sdk 的默认灰调：Button / Dialog / Toggle / SegmentedControl 全部跟着变纸本风。
+     这是「用原型样式覆盖 ui-sdk」的落点 —— 组件内部只认 --ui-*，不用逐个改组件。 */
+  --ui-background: var(--pb-paper);
+  --ui-foreground: var(--pb-ink);
+  --ui-muted: var(--pb-paper-sink);
+  --ui-muted-foreground: var(--pb-muted);
+  --ui-border: var(--pb-line);
+  --ui-input: var(--pb-line-strong);
+  --ui-primary: var(--pb-ink);
+  --ui-primary-foreground: var(--pb-paper-raise);
+  --ui-destructive: var(--pb-err);
+  --ui-ring: var(--pb-line-strong);
+  --ui-overlay: light-dark(rgba(25, 21, 18, 0.35), rgba(0, 0, 0, 0.62));
+  --ui-radius: 3px;
+  --ui-font-sans: var(--pb-font-body);
+  --ui-font-mono: var(--pb-font-mono);
+  --ui-font-size: 0.875rem;
+}
+
+/* 把 token 映射成 Tailwind 主题变量：组件里只写 bg-paper / text-ink / border-line。
    inline 是必须的，否则 token 会在 :root 被提前求值，light-dark() 不跟随系统切换。 */
 @theme inline {
   --color-background: var(--ui-background);
@@ -19,12 +88,26 @@
   --color-primary: var(--ui-primary);
   --color-primary-foreground: var(--ui-primary-foreground);
   --color-destructive: var(--ui-destructive);
-  --color-ring: var(--ui-ring);
-  --color-overlay: var(--ui-overlay);
+
+  --color-paper: var(--pb-paper);
+  --color-raise: var(--pb-paper-raise);
+  --color-sink: var(--pb-paper-sink);
+  --color-ink: var(--pb-ink);
+  --color-ink-soft: var(--pb-ink-soft);
+  --color-faint: var(--pb-muted-2);
+  --color-line: var(--pb-line);
+  --color-line-strong: var(--pb-line-strong);
+  --color-accent: var(--pb-accent);
+  --color-accent-ink: var(--pb-accent-ink);
+  --color-accent-tint: var(--pb-accent-tint);
+  --color-ok: var(--pb-ok);
+  --color-err: var(--pb-err);
+  --color-warn: var(--pb-warn);
 
   --radius-ui: var(--ui-radius);
-  --font-sans: var(--ui-font-sans);
-  --font-mono: var(--ui-font-mono);
+  --font-sans: var(--pb-font-body);
+  --font-display: var(--pb-font-display);
+  --font-mono: var(--pb-font-mono);
 }
 
 /* 字号刻度整体上调一档：正文 12→13、标题 14→15，小号元信息 10→11。
@@ -38,8 +121,7 @@
   --text-base--line-height: 1.65;
 }
 
-/* 深浅色：data-color-scheme 只改 color-scheme，ui-sdk 的 --ui-* 全是 light-dark()，
-   所以不需要维护两套色值，浏览器也会顺带把滚动条/表单控件一起切过去。
+/* 深浅色：data-color-scheme 只改 color-scheme，上面所有 light-dark() 自动跟随。
    这三条不在任何 layer 里，能压过 web.css 里 @layer ui-sdk 的 :root 默认值。 */
 :root,
 [data-color-scheme='system'] {
@@ -52,6 +134,30 @@
 
 [data-color-scheme='dark'] {
   color-scheme: dark;
+}
+
+/* 深色下的阴影：跟随系统深色（且没被显式设成浅色）时用媒体查询，
+   用户手动选深色时用属性选择器。两处必须写同样的值。 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-color-scheme='light']) {
+    --pb-shadow-1: 0 1px 0 rgba(0, 0, 0, 0.3);
+    --pb-shadow-2:
+      0 8px 24px -10px rgba(0, 0, 0, 0.6),
+      0 1px 2px rgba(0, 0, 0, 0.4);
+    --pb-shadow-3:
+      0 30px 70px -24px rgba(0, 0, 0, 0.8),
+      0 2px 8px rgba(0, 0, 0, 0.5);
+  }
+}
+
+[data-color-scheme='dark'] {
+  --pb-shadow-1: 0 1px 0 rgba(0, 0, 0, 0.3);
+  --pb-shadow-2:
+    0 8px 24px -10px rgba(0, 0, 0, 0.6),
+    0 1px 2px rgba(0, 0, 0, 0.4);
+  --pb-shadow-3:
+    0 30px 70px -24px rgba(0, 0, 0, 0.8),
+    0 2px 8px rgba(0, 0, 0, 0.5);
 }
 
 /* 切主题的那一下只允许几何/透明度过渡，颜色一律瞬间切换。
@@ -72,4 +178,8 @@ body,
 
 body {
   margin: 0;
+  background: var(--pb-paper);
+  color: var(--pb-ink);
+  font-family: var(--pb-font-body);
+  -webkit-font-smoothing: antialiased;
 }
