@@ -1218,7 +1218,7 @@
   .opts.opts--two { grid-template-columns: 1fr; }
 }
 
-/* 结果态选项 */
+/* 结果态选项：红绿只表达对错，"你的答案"另用黄色外框标 */
 .opt.is-right {
   border-color: var(--ok);
   background: var(--ok-tint);
@@ -1226,6 +1226,7 @@
 }
 .opt.is-right .k { background: var(--ok); border-color: var(--ok); color: #FCF8EF; }
 [data-theme="dark"] .opt.is-right .k { color: #17130F; }
+
 .opt.is-wrong {
   border-color: var(--err);
   background: var(--err-tint);
@@ -1233,9 +1234,16 @@
 }
 .opt.is-wrong .k { background: var(--err); border-color: var(--err); color: #FCF8EF; }
 [data-theme="dark"] .opt.is-wrong .k { color: #17130F; }
+
 .opt.is-right .mark, .opt.is-wrong .mark { opacity: 1; }
 .opt.is-right .mark { color: var(--ok); }
 .opt.is-wrong .mark { color: var(--err); }
+
+/* 你选的：外圈黄框。不填色、不换字色，保证和红绿互不抢 */
+.opt.is-picked {
+  outline: 2px solid var(--warn);
+  outline-offset: 2px;
+}
 
 /* 解析块 */
 .explain {
@@ -1253,34 +1261,6 @@
   font-weight: 400;
 }
 .explain p { font-size: .9375rem; line-height: 1.8; color: var(--ink-soft); }
-
-.verdict {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-3);
-  margin-top: var(--sp-4);
-  padding: var(--sp-3) var(--sp-4);
-  border-radius: var(--r-1);
-  border: 1px solid var(--line);
-  background: var(--paper);
-  font-size: var(--fs-sm);
-}
-.verdict .badge {
-  font-family: var(--font-mono);
-  font-size: .6875rem;
-  letter-spacing: .1em;
-  padding: 2px 8px;
-  border-radius: 2px;
-}
-.verdict--right { border-color: color-mix(in srgb, var(--ok) 36%, transparent); background: var(--ok-tint); }
-.verdict--right .badge { background: var(--ok); color: #FCF8EF; }
-.verdict--wrong { border-color: color-mix(in srgb, var(--err) 36%, transparent); background: var(--err-tint); }
-.verdict--wrong .badge { background: var(--err); color: #FCF8EF; }
-.verdict--blank { border-color: var(--line); }
-.verdict--blank .badge { background: var(--line-strong); color: var(--paper-raise); }
-[data-theme="dark"] .verdict .badge { color: #17130F; }
-.verdict .ans { font-family: var(--font-mono); color: var(--ink); letter-spacing: .12em; }
 
 /* 收藏按钮 */
 .star-btn {
@@ -1583,6 +1563,10 @@
   border: 1px solid var(--line);
   border-radius: var(--r-2);
   background: var(--paper);
+}
+.fill-review.is-picked {
+  outline: 2px solid var(--warn);
+  outline-offset: 2px;
 }
 .fill-review-label {
   display: block;

@@ -123,57 +123,46 @@
       star.innerHTML = `${on ? PBUI.ICON.starFill : PBUI.ICON.star} ${on ? '已收藏' : '收藏'}`;
     };
 
+    /* 三种状态：对（绿）、错（红）、你选的（黄色外框），互不覆盖 */
+    const flags = (k) => ({
+      isAnswer: q.answer.includes(k),
+      isPicked: picked.includes(k)
+    });
+
     const optClass = (k) => {
-      const isAnswer = q.answer.includes(k);
-      const isPicked = picked.includes(k);
-      if (isAnswer && isPicked) return 'is-right';
-      if (isAnswer) return 'is-right';
-      if (isPicked) return 'is-wrong';
+      const { isAnswer, isPicked } = flags(k);
+      if (isAnswer) return isPicked ? 'is-right is-picked' : 'is-right';
+      if (isPicked) return 'is-wrong is-picked';
       return '';
     };
+
     const optMark = (k) => {
-      const isAnswer = q.answer.includes(k);
-      const isPicked = picked.includes(k);
+      const { isAnswer, isPicked } = flags(k);
       if (isAnswer && isPicked) return '你的答案';
       if (isAnswer) return '正确答案';
       if (isPicked) return '你的答案';
       return '';
     };
 
-    const verdict = st === 'right'
-      ? { cls: 'verdict--right', label: '正确', text: '' }
-      : st === 'wrong'
-        ? { cls: 'verdict--wrong', label: '错误', text: '再顺一遍解析，下次别再踩。' }
-        : { cls: 'verdict--blank', label: '未作答', text: '这题空着交卷了。' };
-
     const isText = q.type === 'text';
-    const pickText = picked.length ? picked.join(' · ') : '—';
 
     $('#q-body').innerHTML = `
       <p class="stem">${esc(q.stem)}</p>
       <p class="stem-hint">${TYPE_LABEL[q.type]} · 正确答案 ${q.answer.join(' · ')}</p>
 
       ${isText ? `
-        <div class="fill-review">
+        <div class="fill-review ${picked.length ? 'is-picked' : ''}">
           <span class="fill-review-label mono">你的作答</span>
           <p class="fill-review-text ${picked.length ? '' : 'is-blank'}">${picked.length ? esc(picked[0]) : '未作答'}</p>
         </div>` : `
       <div class="opts opts--two">
         ${q.options.map(o => `
-          <div class="opt ${optClass(o.k)}" aria-checked="false">
+          <div class="opt ${optClass(o.k)}">
             <span class="k">${esc(o.k)}</span>
             <span class="t">${esc(o.t)}</span>
             <span class="mark mono">${optMark(o.k)}</span>
           </div>`).join('')}
       </div>`}
-
-      <div class="verdict ${verdict.cls}">
-        <span class="badge">${verdict.label}</span>
-        <span>你的答案 <span class="ans ${isText ? 'ans--text' : ''}">${esc(pickText)}</span></span>
-        <span style="color:var(--muted-2)">/</span>
-        <span>正确答案 <span class="ans ${isText ? 'ans--text' : ''}">${esc(q.answer.join(' · '))}</span></span>
-        ${verdict.text ? `<span style="color:var(--muted);margin-left:auto">${esc(verdict.text)}</span>` : ''}
-      </div>
 
       ${q.analysis ? `
       <div class="explain">
