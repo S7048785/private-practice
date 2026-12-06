@@ -1,8 +1,10 @@
+import { Scalar } from '@scalar/hono-api-reference'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { logger } from 'hono/logger'
 import { ok } from './lib/responses'
 import { errorHandler, notFoundHandler } from './middleware/error'
+import { openApiDocument } from './openapi'
 import { bankRoutes } from './routes/banks'
 import { practiceRoutes } from './routes/practices'
 import { questionRoutes } from './routes/questions'
@@ -22,6 +24,7 @@ app.get('/', (c) =>
   ok(c, {
     name: 'practice-demo-server',
     version: '0.2.0',
+    docs: { ui: '/docs', spec: '/openapi.json' },
     endpoints: {
       stats: 'GET /api/stats',
       banks: [
@@ -58,6 +61,16 @@ app.get('/', (c) =>
 )
 
 app.get('/health', (c) => ok(c, { status: 'ok', uptime: process.uptime() }))
+
+// OpenAPI 契约 + Scalar 文档页（Scalar 会自己再暴露一份 /docs/openapi.json）
+app.get('/openapi.json', (c) => c.json(openApiDocument))
+app.route(
+  '/docs',
+  Scalar.serve({
+    document: openApiDocument,
+    pageTitle: '练习簿 API · 接口文档',
+  }),
+)
 
 app.route('/api/banks', bankRoutes)
 app.route('/api/questions', questionRoutes)
