@@ -146,18 +146,27 @@
     raw.forEach((item, i) => {
       const n = i + 1;
       if (!item || typeof item !== 'object') { problems.push(`第 ${n} 条不是对象`); return; }
-      if (!TYPE_LABEL[item.type]) { problems.push(`第 ${n} 条 type 非法（single / multiple / judge）`); return; }
+      if (!TYPE_LABEL[item.type]) { problems.push(`第 ${n} 条 type 非法（single / multiple / judge / text）`); return; }
       if (!item.stem || typeof item.stem !== 'string') { problems.push(`第 ${n} 条缺少题干 stem`); return; }
 
+      /* 判断题可省略 options（自动补正确/错误），填空题没有选项 */
       const options = Array.isArray(item.options) && item.options.length
         ? item.options
-        : (item.type === 'judge' ? [{ k: 'T', t: '正确' }, { k: 'F', t: '错误' }] : null);
+        : (item.type === 'judge'
+            ? [{ k: 'T', t: '正确' }, { k: 'F', t: '错误' }]
+            : (item.type === 'text' ? [] : null));
       if (!options) { problems.push(`第 ${n} 条缺少 options`); return; }
 
       const keys = options.map(o => o && o.k).filter(Boolean);
       if (keys.length !== options.length) { problems.push(`第 ${n} 条存在缺少 k 的选项`); return; }
+
       if (!Array.isArray(item.answer) || !item.answer.length) { problems.push(`第 ${n} 条缺少 answer 数组`); return; }
-      if (!item.answer.every(a => keys.includes(a))) { problems.push(`第 ${n} 条 answer 含不存在的选项键`); return; }
+
+      if (item.type === 'text') {
+        if (!String(item.answer[0] || '').trim()) { problems.push(`第 ${n} 条填空题的 answer 为空`); return; }
+      } else if (!item.answer.every(a => keys.includes(a))) {
+        problems.push(`第 ${n} 条 answer 含不存在的选项键`); return;
+      }
 
       clean.push({
         type: item.type,

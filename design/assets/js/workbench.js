@@ -75,6 +75,7 @@
             <span>多选 ${c.multiple}</span>
             <span class="sep">·</span>
             <span>判断 ${c.judge}</span>
+            ${c.text ? `<span class="sep">·</span><span>填空 ${c.text}</span>` : ''}
           </div>
         </div>
         <div class="bank-item-actions">
@@ -122,6 +123,34 @@
           <span class="recent-bank">${esc(bank ? bank.name : q.bank)}</span>
           <span class="recent-time">· ${relTime(q.addedAt)}</span>
         </span>
+      </a>`;
+    }).join('');
+  }
+
+  /* ============================ 我的收藏 ============================ */
+  function renderStars() {
+    const ids = FORCE_EMPTY ? [] : PB.starred.all();
+    /* 后收藏的排前面 */
+    const list = PB.byIds([...ids].reverse()).slice(0, 5);
+
+    $('#star-count').textContent = ids.length;
+
+    if (!list.length) {
+      $('#star-list').innerHTML = emptyBlock(
+        '还没有收藏',
+        '在题目详情右上角点「收藏」，常错的题就会堆在这里。',
+        '<a class="btn btn-ghost btn-sm" href="question.html">去挑几道题</a>'
+      );
+      return;
+    }
+
+    $('#star-list').innerHTML = list.map((q) => {
+      const bank = PB.bankById(q.bank);
+      return `
+      <a class="recent-row" href="question.html?bank=${q.bank}&q=${encodeURIComponent(q.id)}">
+        <span class="tag ${q.type === 'multiple' ? 'tag--accent' : ''}">${TYPE_LABEL[q.type]}</span>
+        <span class="recent-stem" title="${esc(q.stem)}">${esc(q.stem)}</span>
+        <span class="recent-meta mono">${esc(bank ? bank.name : q.bank)}</span>
       </a>`;
     }).join('');
   }
@@ -384,6 +413,7 @@
     renderRecent();
     renderHistory();
     renderSets();
+    renderStars();
     $('#draw-start').addEventListener('click', startDraw);
     $('#draw-range').addEventListener('input', (e) => {
       draw.count = Number(e.target.value);

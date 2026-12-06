@@ -8,6 +8,7 @@
   const esc = PBUI.escapeHTML;
 
   const state = { result: null, questions: [], index: 0, status: {} };
+  const TYPE_ORDER = ['single', 'multiple', 'judge', 'text'];
 
   function boot() {
     let r = PB.result.load();
@@ -70,17 +71,34 @@
 
   /* —————————— 结果答题卡 —————————— */
   function renderSheet() {
-    const grid = $('#cell-grid');
-    grid.innerHTML = state.questions.map((q, i) => {
+    const box = $('#cell-groups');
+    const cell = (q, i) => {
       const st = state.status[i];
       const cur = i === state.index;
       return `<button class="cell ${cur ? 'is-current' : ''}" data-jump="${i}"
         data-state="${st === 'right' ? 'right' : st === 'wrong' ? 'wrong' : 'blank'}"
         aria-label="第 ${i + 1} 题 · ${st === 'right' ? '正确' : st === 'wrong' ? '错误' : '未答'}"
         aria-current="${cur}">${PBUI.pad2(i + 1)}</button>`;
-    }).join('');
+    };
 
-    grid.querySelectorAll('[data-jump]').forEach((btn) => {
+    /* 与刷题页一致：按题型分层 */
+    const groups = TYPE_ORDER
+      .map(type => ({
+        type,
+        items: state.questions.map((q, i) => ({ q, i })).filter(x => x.q.type === type)
+      }))
+      .filter(g => g.items.length);
+
+    box.innerHTML = groups.map(g => `
+      <div class="cell-group">
+        <div class="cell-group-head">
+          <span>${TYPE_LABEL[g.type]}</span>
+          <span class="n">${g.items.length}</span>
+        </div>
+        <div class="cell-grid">${g.items.map(x => cell(x.q, x.i)).join('')}</div>
+      </div>`).join('');
+
+    box.querySelectorAll('[data-jump]').forEach((btn) => {
       btn.addEventListener('click', () => goto(Number(btn.dataset.jump)));
     });
   }
@@ -128,12 +146,18 @@
         ? { cls: 'verdict--wrong', label: '错误', text: '再顺一遍解析，下次别再踩。' }
         : { cls: 'verdict--blank', label: '未作答', text: '这题空着交卷了。' };
 
+    const isText = q.type === 'text';
     const pickText = picked.length ? picked.join(' · ') : '—';
 
     $('#q-body').innerHTML = `
       <p class="stem">${esc(q.stem)}</p>
       <p class="stem-hint">${TYPE_LABEL[q.type]} · 正确答案 ${q.answer.join(' · ')}</p>
 
+      ${isText ? `
+        <div class="fill-review">
+          <span class="fill-review-label mono">你的作答</span>
+          <p class="fill-review-text ${picked.length ? '' : 'is-blank'}">${picked.length ? esc(picked[0]) : '未作答'}</p>
+        </div>` : `
       <div class="opts">
         ${q.options.map(o => `
           <div class="opt ${optClass(o.k)}" aria-checked="false">
@@ -141,13 +165,13 @@
             <span class="t">${esc(o.t)}</span>
             <span class="mark mono">${optMark(o.k)}</span>
           </div>`).join('')}
-      </div>
+      </div>`}
 
       <div class="verdict ${verdict.cls}">
         <span class="badge">${verdict.label}</span>
-        <span>你的答案 <span class="ans">${esc(pickText)}</span></span>
+        <span>你的答案 <span class="ans ${isText ? 'ans--text' : ''}">${esc(pickText)}</span></span>
         <span style="color:var(--muted-2)">/</span>
-        <span>正确答案 <span class="ans">${q.answer.join(' · ')}</span></span>
+        <span>正确答案 <span class="ans ${isText ? 'ans--text' : ''}">${esc(q.answer.join(' · '))}</span></span>
         ${verdict.text ? `<span style="color:var(--muted);margin-left:auto">${esc(verdict.text)}</span>` : ''}
       </div>
 

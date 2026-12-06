@@ -86,6 +86,9 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 
 img, svg { display: block; max-width: 100%; }
 
+/* 组件自己设了 display（flex / grid）时会盖掉 UA 的 [hidden]，这里统一兜住 */
+[hidden] { display: none !important; }
+
 ::selection {
   background: var(--accent-tint);
   color: var(--ink);

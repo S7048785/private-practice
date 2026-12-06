@@ -16,7 +16,8 @@
     activeId: null,
     deepLink: null,
     page: 1,
-    pageSize: PB.pageSize.get()
+    pageSize: PB.pageSize.get(),
+    starOnly: false
   };
 
   let filtered = [];
@@ -26,6 +27,7 @@
     const params = new URLSearchParams(location.search);
     state.bank = params.get('bank') || 'all';
     state.deepLink = params.get('q');      /* 从首页「最近加入试题」直接定位到某题 */
+    state.starOnly = params.get('star') === '1';   /* 从首页「我的收藏」进来时只看收藏 */
 
     $('#f-bank').innerHTML =
       `<option value="all">全部题库</option>` +
@@ -46,7 +48,11 @@
       timer = setTimeout(() => { state.keyword = e.target.value.trim(); apply(); }, 160);
     });
 
-    $('#f-star-filter-wrap').textContent = '数据保存在 localStorage';
+    $('#f-star-toggle').addEventListener('click', () => {
+      state.starOnly = !state.starOnly;
+      state.page = 1;
+      apply();
+    });
   }
 
   /* —————————— 过滤 —————————— */
@@ -58,6 +64,7 @@
       const ids = s ? s.qids : [];
       list = list.filter(q => ids.includes(q.id));
     }
+    if (state.starOnly) list = list.filter(q => PB.starred.has(q.id));
     if (state.type) list = list.filter(q => q.type === state.type);
     if (state.keyword) {
       const k = state.keyword.toLowerCase();
@@ -67,6 +74,8 @@
     filtered = list;
 
     $('#total-count').textContent = list.length;
+    $('#f-star-count').textContent = PB.starred.all().length;
+    $('#f-star-toggle').setAttribute('aria-pressed', state.starOnly);
     const bankObj = state.bank === 'all' ? null : PB.bankById(state.bank);
     $('#crumb').textContent = bankObj ? bankObj.name : '全部题库';
     $('#btn-import').href = bankObj ? `import.html?bank=${bankObj.id}` : 'import.html';
@@ -266,6 +275,7 @@
     $('#btn-practice').disabled = n === 0;
     $('#btn-add-set').disabled = n === 0;
     $('#btn-delete').disabled = n === 0;
+    $('#btn-view-selected').disabled = n === 0;
     $('#ab-hint').textContent = n === 0
       ? '勾选后可批量练习或存入题表'
       : `来自 ${new Set([...state.picked].map(id => PB.byId(id).bank)).size} 个题库`;
@@ -295,16 +305,17 @@
       </div>
       <div class="detail-body">
         <p class="detail-stem">${esc(q.stem)}</p>
+        ${q.options.length ? `
         <div class="detail-opts">
           ${q.options.map(o => `
             <div class="detail-opt ${q.answer.includes(o.k) ? 'is-answer' : ''}">
               <span class="k">${esc(o.k)}</span>
               <span>${esc(o.t)}</span>
             </div>`).join('')}
-        </div>
+        </div>` : ''}
         <div class="detail-block">
-          <h4>正确答案</h4>
-          <p class="detail-answer">${q.answer.join(' · ')}</p>
+          <h4>${q.type === 'text' ? '参考答案' : '正确答案'}</h4>
+          <p class="detail-answer ${q.type === 'text' ? 'ans--text' : ''}">${esc(q.answer.join(' · '))}</p>
         </div>
         ${q.analysis ? `
         <div class="detail-block">
@@ -327,8 +338,64 @@
     });
   }
 
+  /* —————————— 查看所选（按题型分组） —————————— */
+  const TYPE_ORDER = ['single', 'multiple', 'judge'];
+
+  function openSelected() {
+    const list = filtered.filter(q => state.picked.has(q.id));
+    if (!list.length) return;
+
+    const groups = TYPE_ORDER
+      .map(t => ({ type: t, items: list.filter(q => q.type === t) }))
+      .filter(g => g.items.length);
+
+    $('#sel-body').innerHTML = groups.map(g => `
+      <section class="sel-group">
+        <div class="sel-group-head">
+          <span>${TYPE_LABEL[g.type]}</span>
+          <span class="n">${g.items.length}</span>
+        </div>
+        ${g.items.map(q => {
+          const bank = PB.bankById(q.bank);
+          return `<button class="sel-row" data-goto="${q.id}">
+            <span class="sel-stem" title="${esc(q.stem)}">${esc(q.stem)}</span>
+            <span class="sel-bank">${esc(bank ? bank.name : q.bank)}</span>
+          </button>`;
+        }).join('')}
+      </section>`).join('');
+
+    $('#sel-summary').textContent = `共 ${list.length} 题 · ` +
+      groups.map(g => `${TYPE_LABEL[g.type]} ${g.items.length}`).join(' / ');
+
+    $('#sel-body').querySelectorAll('[data-goto]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        PBUI.closeModal($('#modal-selected'));
+        jumpTo(btn.dataset.goto);
+      });
+    });
+
+    PBUI.openModal('modal-selected');
+  }
+
+  /* 跳到某题：先算页，再渲染，最后选中并滚到可视区 */
+  function jumpTo(id) {
+    const idx = filtered.findIndex(q => q.id === id);
+    if (idx < 0) return;
+    state.page = Math.floor(idx / state.pageSize) + 1;
+    renderList();
+    selectRow(id);
+    const row = document.querySelector(`.qrow[data-id="${id}"]`);
+    if (row) row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
   /* —————————— 批量动作 —————————— */
   function bindBulk() {
+    $('#btn-view-selected').addEventListener('click', openSelected);
+    $('#sel-practice').addEventListener('click', () => {
+      PBUI.closeModal($('#modal-selected'));
+      $('#btn-practice').click();
+    });
+
     $('#btn-select-all').addEventListener('click', () => {
       filtered.forEach(q => state.picked.add(q.id));
       document.querySelectorAll('[data-pick]').forEach(b =>
@@ -416,9 +483,11 @@
     editState.type = q.type;
     editState.options = q.options.map(o => ({ k: o.k, t: o.t }));
     editState.answers = new Set(q.answer);
+    editState.textAnswer = q.type === 'text' ? (q.answer[0] || '') : '';
 
     $('#edit-stem').value = q.stem;
     $('#edit-analysis').value = q.analysis || '';
+    $('#edit-answer-text').value = editState.textAnswer;
     $('#edit-err').hidden = true;
     $('#edit-sub').textContent = `${PB.bankById(q.bank).name} · 修改会立即生效，只影响本机数据`;
 
@@ -430,8 +499,15 @@
   function paintEditType() {
     $('#edit-types').querySelectorAll('[data-etype]').forEach(b =>
       b.setAttribute('aria-pressed', b.dataset.etype === editState.type));
-    /* 判断题选项固定为 正确/错误，不允许增删 */
-    $('#edit-add-opt').style.display = editState.type === 'judge' ? 'none' : '';
+
+    const isText = editState.type === 'text';
+    const isJudge = editState.type === 'judge';
+
+    /* 填空题改填"标准答案"，没有选项；判断题选项固定为 正确/错误，不允许增删 */
+    $('#edit-opts-field').hidden = isText;
+    $('#edit-answer-field').hidden = !isText;
+    $('#edit-add-opt').style.display = isJudge ? 'none' : '';
+    $('#modal-edit .modal-note').textContent = isText ? '参考答案必填' : '答案至少选一个';
   }
 
   function renderEditOpts() {
@@ -485,11 +561,25 @@
 
     editState.type = next;
 
+    if (next === 'text') {
+      editState.options = [];
+      editState.answers = new Set();
+      editState.textAnswer = $('#edit-answer-text').value.trim();
+      paintEditType();
+      renderEditOpts();
+      setTimeout(() => $('#edit-answer-text').focus(), 40);
+      return;
+    }
+
     if (next === 'judge') {
       editState.options = [{ k: 'T', t: '正确' }, { k: 'F', t: '错误' }];
       const first = answerIdx.length && oldKeys[answerIdx[0]] === 'B' ? 'F' : 'T';
       editState.answers = new Set([first]);
     } else {
+      /* 从填空切回来时没有选项，先补四个空位 */
+      if (!editState.options.length) {
+        editState.options = [{ k: 'A', t: '' }, { k: 'B', t: '' }, { k: 'C', t: '' }, { k: 'D', t: '' }];
+      }
       rekey();
       editState.answers = new Set(
         answerIdx.map(i => LETTERS[i]).filter(Boolean).slice(0, next === 'single' ? 1 : 6)
@@ -535,11 +625,18 @@
     const err = $('#edit-err');
     const problems = [];
 
+    const isText = editState.type === 'text';
+    const textAnswer = $('#edit-answer-text').value.trim();
+
     if (!stem) problems.push('题干不能为空');
-    const blankOpt = editState.options.find(o => !o.t.trim());
-    if (blankOpt) problems.push(`选项 ${blankOpt.k} 的内容为空`);
-    if (!editState.answers.size) problems.push('至少要选一个正确答案');
-    if (editState.type === 'single' && editState.answers.size > 1) problems.push('单选题只能有一个答案');
+    if (isText) {
+      if (!textAnswer) problems.push('填空题的参考答案不能为空');
+    } else {
+      const blankOpt = editState.options.find(o => !o.t.trim());
+      if (blankOpt) problems.push(`选项 ${blankOpt.k} 的内容为空`);
+      if (!editState.answers.size) problems.push('至少要选一个正确答案');
+      if (editState.type === 'single' && editState.answers.size > 1) problems.push('单选题只能有一个答案');
+    }
 
     if (problems.length) {
       err.innerHTML = problems.map(p => '· ' + esc(p)).join('<br>');
@@ -547,13 +644,15 @@
       return;
     }
 
-    const answer = editState.options.map(o => o.k).filter(k => editState.answers.has(k));
+    const answer = isText
+      ? [textAnswer]
+      : editState.options.map(o => o.k).filter(k => editState.answers.has(k));
 
     PB.updateQuestion(editState.id, {
       type: editState.type,
       stem,
       analysis,
-      options: editState.options.map(o => ({ k: o.k, t: o.t.trim() })),
+      options: isText ? [] : editState.options.map(o => ({ k: o.k, t: o.t.trim() })),
       answer
     });
 

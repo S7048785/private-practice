@@ -72,7 +72,10 @@
       <button class="btn btn-quiet btn-sm" id="btn-select-all">全选当前结果</button>
       <button class="btn btn-quiet btn-sm" id="btn-clear">清空选择</button>
       <span class="spacer" style="margin-left:auto"></span>
-      <span class="mono" id="f-star-filter-wrap" style="font-size:.6875rem;color:var(--muted-2)"></span>
+      <button class="chip chip--xs" id="f-star-toggle" aria-pressed="false">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.9.85-4.25 4.14 1 5.86L12 17l-5.25 2.75 1-5.86L3.5 9.75l5.9-.85L12 3.6z" stroke-linejoin="round"/></svg>
+        仅看收藏 <span class="count" id="f-star-count">0</span>
+      </button>
     </div>
   </div>
 </div>
@@ -127,11 +130,33 @@
 <div class="actionbar">
   <div class="actionbar-inner">
     <span class="pick-count">已选 <b id="ab-count">0</b> 题</span>
+    <button class="btn btn-ghost btn-sm" id="btn-view-selected" disabled>查看所选</button>
     <button class="btn btn-ghost btn-sm btn-danger" id="btn-delete" disabled>删除</button>
     <span class="mono" style="font-size:.6875rem;color:var(--muted-2)" id="ab-hint">勾选后可批量练习或存入题表</span>
     <span class="spacer"></span>
     <button class="btn btn-ghost" id="btn-add-set" disabled>加入题表</button>
     <button class="btn btn-accent" id="btn-practice" disabled>立即练习</button>
+  </div>
+</div>
+
+
+<!-- ——————————————— 已选试题弹窗（按题型分组） ——————————————— -->
+<div class="modal" id="modal-selected" hidden>
+  <div class="modal-card modal-card--wide" role="dialog" aria-modal="true" aria-labelledby="sel-title">
+    <div class="modal-head">
+      <div>
+        <h2 id="sel-title">已选试题</h2>
+        <p id="sel-sub">按题型分组，点任意一行可跳回列表定位。</p>
+      </div>
+      <button class="modal-close" data-close aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-body" id="sel-body"></div>
+    <div class="modal-foot">
+      <span class="mono" id="sel-summary" style="font-size:.6875rem;color:var(--muted)"></span>
+      <span class="spacer"></span>
+      <button class="btn btn-ghost" data-close>关闭</button>
+      <button class="btn btn-accent" id="sel-practice">直接练习</button>
+    </div>
   </div>
 </div>
 
@@ -177,6 +202,7 @@
           <button class="chip" data-etype="single" aria-pressed="false">单选</button>
           <button class="chip" data-etype="multiple" aria-pressed="false">多选</button>
           <button class="chip" data-etype="judge" aria-pressed="false">判断</button>
+          <button class="chip" data-etype="text" aria-pressed="false">填空</button>
         </div>
       </div>
 
@@ -185,11 +211,16 @@
         <textarea class="textarea" id="edit-stem" style="min-height:76px" data-autofocus></textarea>
       </label>
 
-      <div class="field">
+      <div class="field" id="edit-opts-field">
         <span class="field-label">选项与正确答案（点亮左侧字母即为答案）</span>
         <div class="edit-opts" id="edit-opts"></div>
         <button class="btn btn-quiet btn-sm" id="edit-add-opt" style="align-self:flex-start;margin-top:4px;">＋ 添加选项</button>
       </div>
+
+      <label class="field" id="edit-answer-field" hidden>
+        <span class="field-label">正确答案（填空题）</span>
+        <input class="input" id="edit-answer-text" placeholder="填写标准答案，如 32">
+      </label>
 
       <label class="field">
         <span class="field-label">解析（可留空）</span>

@@ -17,8 +17,12 @@
   const TYPE_HINT = {
     single: '单选 · 选择 1 项',
     multiple: '多选 · 可选多项，全部选对才得分',
-    judge: '判断 · 正确或错误'
+    judge: '判断 · 正确或错误',
+    text: '填空 · 在下方输入答案，忽略大小写与空格'
   };
+
+  /* 题号区按题型分层，顺序固定 */
+  const TYPE_ORDER = ['single', 'multiple', 'judge', 'text'];
 
   /* —————————— 载入会话 —————————— */
   function boot() {
@@ -73,8 +77,8 @@
   }
 
   function renderSheet() {
-    const grid = $('#cell-grid');
-    grid.innerHTML = state.questions.map((q, i) => {
+    const box = $('#cell-groups');
+    const cell = (q, i) => {
       const answered = (state.answers[q.id] || []).length > 0;
       const cur = i === state.index;
       return `<button class="cell" data-jump="${i}"
@@ -82,9 +86,28 @@
         data-answered="${answered}"
         aria-label="第 ${i + 1} 题${answered ? '，已答' : '，未答'}"
         aria-current="${cur}">${PBUI.pad2(i + 1)}</button>`;
-    }).join('');
+    };
 
-    grid.querySelectorAll('[data-jump]').forEach((btn) => {
+    /* 按题型分组：单选 → 多选 → 判断 → 填空，空组不渲染 */
+    const groups = TYPE_ORDER
+      .map(type => ({
+        type,
+        items: state.questions
+          .map((q, i) => ({ q, i }))
+          .filter(x => x.q.type === type)
+      }))
+      .filter(g => g.items.length);
+
+    box.innerHTML = groups.map(g => `
+      <div class="cell-group">
+        <div class="cell-group-head">
+          <span>${TYPE_LABEL[g.type]}</span>
+          <span class="n">${g.items.length}</span>
+        </div>
+        <div class="cell-grid">${g.items.map(x => cell(x.q, x.i)).join('')}</div>
+      </div>`).join('');
+
+    box.querySelectorAll('[data-jump]').forEach((btn) => {
       btn.addEventListener('click', () => goto(Number(btn.dataset.jump)));
     });
   }
@@ -107,10 +130,18 @@
       star.innerHTML = `${on ? PBUI.ICON.starFill : PBUI.ICON.star} ${on ? '已收藏' : '收藏'}`;
     };
 
+    const isText = q.type === 'text';
     const multi = q.type === 'multiple';
+
     $('#q-body').innerHTML = `
       <p class="stem">${esc(q.stem)}</p>
       <p class="stem-hint">${TYPE_HINT[q.type]}</p>
+      ${isText ? `
+        <label class="fill-answer">
+          <input class="input fill-input" id="ans-text" type="text"
+            value="${esc(picked[0] || '')}" placeholder="在这里填写答案" autocomplete="off">
+          <span class="fill-hint mono">${picked[0] ? '已作答' : '未作答'}</span>
+        </label>` : `
       <div class="opts" role="${multi ? 'group' : 'radiogroup'}" aria-label="选项">
         ${q.options.map(o => `
           <button class="opt" data-k="${esc(o.k)}"
@@ -120,15 +151,32 @@
             <span class="t">${esc(o.t)}</span>
             <span class="mark mono">已选</span>
           </button>`).join('')}
-      </div>`;
+      </div>`}`;
 
     $('#q-body').querySelectorAll('[data-k]').forEach((btn) => {
       btn.addEventListener('click', () => pick(btn.dataset.k));
     });
 
+    const fill = $('#ans-text');
+    if (fill) {
+      fill.addEventListener('input', () => {
+        const val = fill.value.trim();
+        state.answers[q.id] = val ? [val] : [];
+        persist();
+        renderSheet();
+        renderProgress();
+        const hint = $('.fill-hint');
+        if (hint) hint.textContent = val ? '已作答' : '未作答';
+      });
+      fill.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); goto(state.index + 1); }
+      });
+    }
+
     const last = state.index === total - 1;
     $('#btn-prev').disabled = state.index === 0;
     $('#btn-next').textContent = last ? '完成并交卷' : '下一题';
+    $('#kbd-hint').textContent = isText ? '← → 切题 · Enter 下一题' : '← → 切题 · 1-9 选项';
   }
 
   /* —————————— 交互 —————————— */

@@ -156,7 +156,7 @@ window.PB = (function () {
     return list.reduce((acc, q) => {
       acc[q.type] = (acc[q.type] || 0) + 1;
       return acc;
-    }, { single: 0, multiple: 0, judge: 0 });
+    }, { single: 0, multiple: 0, judge: 0, text: 0 });
   }
 
   /* —————————— 练习过的题目（用于「仅未练习」抽题） —————————— */
@@ -184,8 +184,21 @@ window.PB = (function () {
 
   /* —————————— 判分 —————————— */
   const normalize = (ans) => (ans || []).slice().sort().join('|');
+
+  /* 填空题比对：忽略大小写、空白与全角/半角差异 */
+  function normalizeText(str) {
+    return String(str == null ? '' : str)
+      .replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+      .replace(/\u3000/g, ' ')
+      .replace(/\s+/g, '')
+      .toLowerCase();
+  }
+
   function isCorrect(question, picked) {
     if (!picked || !picked.length) return false;
+    if (question.type === 'text') {
+      return normalizeText(question.answer[0]) === normalizeText(picked[0]);
+    }
     return normalize(question.answer) === normalize(picked);
   }
 
@@ -194,7 +207,7 @@ window.PB = (function () {
     allQuestions, byId, byIds, addQuestions, deleteQuestions, updateQuestion, pageSize,
     allSets, setById, createSet,
     bankById, allBanks, createBank, bankQuestions, setQuestions, typeCounts,
-    session, result, isCorrect, normalize,
+    session, result, isCorrect, normalize, normalizeText,
     practiced
   };
 })();

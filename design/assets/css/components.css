@@ -1465,6 +1465,130 @@
 .edit-opt-del:hover { color: var(--err); background: var(--err-tint); }
 .edit-opt-del[hidden] { display: none; }
 
+/* ============================== 查看所选（分组） ============================== */
+.chip--xs {
+  height: 30px;
+  padding: 0 10px;
+  font-size: .75rem;
+  gap: 5px;
+}
+.chip--xs .count {
+  font-family: var(--font-mono);
+  font-size: .625rem;
+  opacity: .55;
+}
+
+.sel-group { margin-bottom: 4px; }
+.sel-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0 7px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: .6875rem;
+  letter-spacing: .06em;      /* 中文字符不需要大写字距，收一点更紧凑 */
+  color: var(--muted);
+}
+.sel-group-head .n { color: var(--accent); font-variant-numeric: tabular-nums; }
+
+.sel-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 9px 2px;
+  border-bottom: 1px dashed var(--line);
+  text-align: left;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+.sel-row:last-child { border-bottom: none; }
+.sel-row:hover { background: color-mix(in srgb, var(--paper-sink) 45%, transparent); }
+.sel-row:hover .sel-stem { color: var(--ink); }
+.sel-stem {
+  font-size: .875rem;
+  color: var(--ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.sel-bank {
+  font-family: var(--font-mono);
+  font-size: .625rem;
+  color: var(--muted-2);
+  white-space: nowrap;
+}
+
+/* 题号区按题型分层 */
+.cell-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.cell-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: .625rem;
+  letter-spacing: .1em;
+  color: var(--muted);
+}
+.cell-group-head .n {
+  color: var(--muted-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 填空作答 */
+.fill-answer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+.fill-input {
+  flex: 1;
+  min-height: 48px;
+  font-size: 1rem;
+}
+.fill-hint {
+  font-size: .625rem;
+  letter-spacing: .08em;
+  color: var(--muted-2);
+  white-space: nowrap;
+}
+
+/* 填空回看 */
+.fill-review {
+  margin-top: 20px;
+  padding: 13px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+  background: var(--paper);
+}
+.fill-review-label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: .625rem;
+  letter-spacing: .14em;
+  color: var(--muted);
+}
+.fill-review-text {
+  font-size: .9375rem;
+  line-height: 1.6;
+  color: var(--ink);
+}
+.fill-review-text.is-blank { color: var(--muted-2); }
+
+/* 文本答案不要用等宽，中文会散 */
+.ans--text {
+  font-family: var(--font-body);
+  letter-spacing: .02em;
+}
+
 /* ============================== 响应式收口 ============================== */
 @media (max-width: 720px) {
   .topbar-title { display: none; }

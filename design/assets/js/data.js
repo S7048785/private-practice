@@ -135,6 +135,22 @@ window.PB_DATA = (function () {
       analysis: 'RFC 1918 规定私有地址段为 10.0.0.0/8、172.16.0.0/12、192.168.0.0/16。172.32.0.1 已超出 172.16–172.31 的范围，属于公网地址。',
       sets: ['set-2']
     },
+    {
+      id: 'net-11', bank: 'net', type: 'text',
+      stem: 'IPv4 地址的长度是 ____ 位。',
+      options: [],
+      answer: ['32'],
+      analysis: 'IPv4 地址由 4 个字节组成，共 32 位；IPv6 才是 128 位。',
+      sets: []
+    },
+    {
+      id: 'net-12', bank: 'net', type: 'text',
+      stem: 'HTTP 协议默认使用的端口号是 ____。',
+      options: [],
+      answer: ['80'],
+      analysis: 'HTTP 默认 80，HTTPS 默认 443。',
+      sets: []
+    },
 
     /* ———————————————— 数据结构与算法 ———————————————— */
     {
@@ -231,6 +247,14 @@ window.PB_DATA = (function () {
       analysis: '链表只能顺着指针依次访问，随机访问第 k 个元素是 O(k)；O(1) 随机访问是数组（顺序表）的特性。',
       sets: ['set-3']
     },
+    {
+      id: 'ds-09', bank: 'ds', type: 'text',
+      stem: '对含 n 个元素的有序表做二分查找，时间复杂度是 ____。',
+      options: [],
+      answer: ['O(log n)'],
+      analysis: '每次比较把区间折半，最多比较 ⌈log₂n⌉ 次，因此是 O(log n)。',
+      sets: []
+    },
 
     /* ———————————————— 操作系统 ———————————————— */
     {
@@ -320,7 +344,7 @@ window.PB_DATA = (function () {
     { id: 'h3', name: '数据结构与算法 · 随机抽题', kind: 'draw', ref: 'ds', done: 8, total: 10, correct: 5, at: '12 月 4 日' }
   ];
 
-  const TYPE_LABEL = { single: '单选', multiple: '多选', judge: '判断' };
+  const TYPE_LABEL = { single: '单选', multiple: '多选', judge: '判断', text: '填空' };
 
   /* 原型：为内置题目伪造「加入时间」，供首页「最近加入试题」排序。
      真实项目中由后端返回 createdAt；用户导入的题目会用当前时间。 */
