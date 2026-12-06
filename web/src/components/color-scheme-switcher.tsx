@@ -24,6 +24,7 @@ export function ColorSchemeSwitcher() {
       variant="ghost"
       size="icon"
       aria-label={resolvedTheme === 'dark' ? '切换到浅色' : '切换到深色'}
+      className="size-11 sm:size-11 hover:bg-muted!"
       onClick={toggle}
     >
       {resolvedTheme === 'dark' ? <SunIcon /> : <MoonIcon />}
