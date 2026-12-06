@@ -111,6 +111,9 @@
   color: var(--muted-2);
 }
 
+/* 左主区：题库 + 最近加入，两段之间留一口气 */
+.wb-main { display: flex; flex-direction: column; gap: 22px; }
+
 /* —————————————— 题库行 —————————————— */
 .bank-list { display: flex; flex-direction: column; gap: 8px; }
 
@@ -240,12 +243,51 @@
   transition: color var(--dur-fast) var(--ease-out);
 }
 
-/* 侧栏空态 */
-.mini-empty {
-  padding: 14px 2px;
-  font-size: .8125rem;
-  color: var(--muted);
+/* —————————————— 最近加入试题 —————————————— */
+.recent-list { display: flex; flex-direction: column; }
+
+.recent-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 2px;
+  border-bottom: 1px solid var(--line);
+  transition: background var(--dur-fast) var(--ease-out);
 }
+.recent-row:last-child { border-bottom: none; }
+.recent-row:hover { background: color-mix(in srgb, var(--paper-raise) 65%, transparent); }
+.recent-row:hover .recent-stem { color: var(--ink); }
+.recent-stem {
+  font-size: .875rem;
+  color: var(--ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.recent-meta {
+  font-size: .625rem;
+  color: var(--muted-2);
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+
+/* —————————————— 空状态 —————————————— */
+.empty--compact {
+  padding: 20px 16px;
+  border-radius: var(--r-2);
+  text-align: center;
+}
+.empty--compact strong { font-size: .9375rem; margin-bottom: 2px; }
+.empty--compact p {
+  font-size: .8125rem;
+  line-height: 1.65;
+  color: var(--muted);
+  max-width: 32em;
+  margin: 0 auto;
+}
+.empty--compact .btn { margin-top: 12px; }
 
 /* —————————————— 响应式 —————————————— */
 @media (max-width: 1080px) {
@@ -278,6 +320,7 @@
   .wb-grid { padding-top: 12px; padding-bottom: 24px; }
   .wb-side { flex-direction: column; }
   .wb-panel { flex: 0 0 auto; }        /* 竖排时不要再用 300px 的 flex-basis 撑高 */
+  .recent-bank { display: none; }      /* 窄屏只留相对时间 */
   .bank-item { grid-template-columns: 1fr; gap: 9px; }
   .bank-item-actions { justify-content: flex-start; }
   .btn-xs { min-height: 34px; }

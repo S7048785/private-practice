@@ -13,7 +13,8 @@
     type: '',
     keyword: '',
     picked: new Set(),
-    activeId: null
+    activeId: null,
+    deepLink: null
   };
 
   let filtered = [];
@@ -22,6 +23,7 @@
   function initFilters() {
     const params = new URLSearchParams(location.search);
     state.bank = params.get('bank') || 'all';
+    state.deepLink = params.get('q');      /* 从首页「最近加入试题」直接定位到某题 */
 
     $('#f-bank').innerHTML =
       `<option value="all">全部题库</option>` +
@@ -69,12 +71,20 @@
 
     renderList();
 
-    /* 首次进入自动选中第一题，右侧面板不留空 */
-    if (filtered.length && !filtered.some(q => q.id === state.activeId)) {
-      state.activeId = filtered[0].id;
-      renderDetail(filtered[0]);
-      const row = document.querySelector(`.qrow[data-id="${state.activeId}"]`);
-      if (row) row.setAttribute('aria-selected', 'true');
+    /* 优先定位 URL 指定的题目，否则选中第一题，右侧面板不留空 */
+    const target = state.deepLink && filtered.find(q => q.id === state.deepLink);
+    const initial = target
+      || (filtered.length && !filtered.some(q => q.id === state.activeId) ? filtered[0] : null);
+
+    if (initial) {
+      state.activeId = initial.id;
+      state.deepLink = null;
+      renderDetail(initial);
+      const row = document.querySelector(`.qrow[data-id="${initial.id}"]`);
+      if (row) {
+        row.setAttribute('aria-selected', 'true');
+        row.scrollIntoView({ block: 'nearest' });
+      }
     }
 
     syncBar();
@@ -397,7 +407,8 @@
       const toAdd = parsed.map((q, i) => Object.assign({}, q, {
         id: `${bankId}-imp-${stamp}-${i}`,
         bank: bankId,
-        sets: []
+        sets: [],
+        addedAt: Date.now() - i
       }));
       PB.addQuestions(toAdd);
       PBUI.closeModal(modal);

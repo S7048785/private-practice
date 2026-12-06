@@ -3,11 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>练习簿 · 首页</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23F4EEE2'/%3E%3Ccircle cx='11.5' cy='11.5' r='3.2' fill='%23C2410C'/%3E%3Ccircle cx='20.5' cy='11.5' r='3' fill='none' stroke='%23191512' stroke-width='1.4'/%3E%3Ccircle cx='11.5' cy='20.5' r='3' fill='none' stroke='%23191512' stroke-width='1.4'/%3E%3Ccircle cx='20.5' cy='20.5' r='3' fill='none' stroke='%23191512' stroke-width='1.4'/%3E%3C/svg%3E">
-<meta name="description" content="个人题库练习工具：导入题目、抽题练习、整表刷题。">
+<title>练习簿 · 工作台</title>
+<meta name="description" content="个人题库练习工作台：抽题、整表刷题、最近练习一屏直达。">
 <script>
-  /* 首屏前置：避免主题闪白 */
   (function () {
     var q = new URLSearchParams(location.search).get('theme');
     if (q) { document.documentElement.dataset.theme = q; localStorage.setItem('pb.theme', q); return; }
@@ -16,138 +14,83 @@
     if (t) document.documentElement.dataset.theme = t;
   })();
 </script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23F4EEE2'/%3E%3Ccircle cx='11.5' cy='11.5' r='3.2' fill='%23C2410C'/%3E%3Ccircle cx='20.5' cy='11.5' r='3' fill='none' stroke='%23191512' stroke-width='1.4'/%3E%3Ccircle cx='11.5' cy='20.5' r='3' fill='none' stroke='%23191512' stroke-width='1.4'/%3E%3Ccircle cx='20.5' cy='20.5' r='3' fill='none' stroke='%23191512' stroke-width='1.4'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/tokens.css">
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/workbench.css">
 </head>
 <body>
 
-<header class="topbar">
+<header class="topbar topbar--compact">
   <div class="topbar-inner">
-    <a class="brand" href="index.html" aria-label="练习簿 首页">
+    <a class="brand" href="index.html" aria-label="练习簿 工作台">
       <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       <span class="brand-name">练习簿</span>
-      <span class="brand-sub">Practice Book</span>
     </a>
+    <span class="wb-divider" aria-hidden="true"></span>
+    <dl class="wb-stats" id="wb-stats" aria-label="数据概览"></dl>
+
     <div class="topbar-actions">
-      <span class="mono" style="font-size:.6875rem;color:var(--muted-2);letter-spacing:.1em;">本地模式 · 无账号</span>
+      <button class="btn btn-solid btn-sm" id="btn-import">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+        导入
+      </button>
       <button class="icon-btn" data-action="toggle-theme" aria-label="切换主题"></button>
     </div>
   </div>
 </header>
 
-<main class="shell">
+<main class="wb-grid">
+  <h1 class="sr-only">练习簿 · 工作台</h1>
 
-  <!-- ——————————————— Hero ——————————————— -->
-  <section class="hero reveal">
-    <p class="eyebrow">No login · Local first</p>
-    <h1>把题目攒成一册，<br>练到<em>会</em>为止。</h1>
-    <p class="hero-lede">
-      导入自己的题库，随手抽几道，或者整表刷一遍。
-      所有数据只留在本机浏览器，不注册、不上传、不打扰。
-    </p>
-    <div class="hero-meta" id="hero-stats">
-      <!-- JS 注入：题库 / 题目 / 题表 / 收藏 -->
-    </div>
+  <!-- 左主区：题库 + 最近加入试题 -->
+  <div class="wb-main">
 
-    <!-- 破格元素：装饰性答题卡 -->
-    <div class="hero-sheet" aria-hidden="true">
-      <span>01</span><span>02</span><span>03</span><span>04</span><span>05</span>
-      <span>06</span><span>07</span><span>08</span><span>09</span><span>10</span>
-      <span>11</span><span>12</span><span>13</span><span>14</span><span>15</span>
-    </div>
-  </section>
-
-  <!-- ——————————————— 01 历史练习 ——————————————— -->
-  <section class="section reveal" aria-labelledby="h-history">
-    <div class="section-head">
-      <span class="section-index" aria-hidden="true">01</span>
-      <h2 id="h-history">最近练习</h2>
-      <span class="section-hint">点卡片可重练或回看</span>
-    </div>
-    <div class="history-strip" id="history-strip"></div>
-  </section>
-
-  <!-- ——————————————— 02 题库 ——————————————— -->
-  <section class="section reveal" aria-labelledby="h-bank">
-    <div class="section-head">
-      <span class="section-index" aria-hidden="true">02</span>
-      <h2 id="h-bank">题库</h2>
-      <span class="section-hint">抽几道，或者自己挑</span>
-    </div>
-    <div class="bank-list" id="bank-list"></div>
-  </section>
-
-  <!-- ——————————————— 03 题表 ——————————————— -->
-  <section class="section reveal" aria-labelledby="h-set" style="margin-bottom:96px;">
-    <div class="section-head">
-      <span class="section-index" aria-hidden="true">03</span>
-      <h2 id="h-set">题表</h2>
-      <span class="section-hint">点一张，整表开刷</span>
-    </div>
-    <div class="set-grid" id="set-grid"></div>
-  </section>
-
-</main>
-
-<!-- ——————————————— 抽题设置弹窗 ——————————————— -->
-<div class="modal" id="modal-draw" hidden>
-  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="draw-title">
-    <div class="modal-head">
-      <div>
-        <h2 id="draw-title">抽题练习</h2>
-        <p id="draw-sub">计算机网络基础 · 共 10 题</p>
+    <section aria-labelledby="wb-bank-h">
+      <div class="wb-head">
+        <h2 id="wb-bank-h">题库 <span class="wb-head-count" id="bank-count">0</span></h2>
+        <a class="wb-link" href="question.html">全部题目 →</a>
       </div>
-      <button class="modal-close" data-close aria-label="关闭">✕</button>
-    </div>
+      <div class="bank-list" id="bank-list"></div>
+    </section>
 
-    <div class="modal-body">
-      <div class="field">
-        <span class="field-label">题型</span>
-        <div class="draw-types" id="draw-types"></div>
+    <section aria-labelledby="wb-recent-h">
+      <div class="wb-head">
+        <h2 id="wb-recent-h">最近加入试题 <span class="wb-head-count" id="recent-count">0</span></h2>
+        <a class="wb-link" href="question.html">查看全部 →</a>
       </div>
+      <div class="recent-list" id="recent-list"></div>
+    </section>
 
-      <div class="field">
-        <span class="field-label">范围</span>
-        <div class="draw-types" id="draw-scope">
-          <button class="chip" data-scope="all" aria-pressed="true">全部题目</button>
-          <button class="chip" data-scope="star" aria-pressed="false">仅收藏</button>
-          <button class="chip" data-scope="fresh" aria-pressed="false">仅未练习过</button>
-        </div>
-      </div>
-
-      <div class="field">
-        <span class="field-label">题量</span>
-        <div class="draw-count" id="draw-count">
-          <button class="chip" data-count="5" aria-pressed="false">5 道</button>
-          <button class="chip" data-count="10" aria-pressed="true">10 道</button>
-          <button class="chip" data-count="20" aria-pressed="false">20 道</button>
-          <button class="chip" data-count="0" aria-pressed="false">全部</button>
-        </div>
-        <div class="range-row" style="margin-top:14px;">
-          <input type="range" id="draw-range" min="1" max="10" value="10" aria-label="抽取题量">
-          <output class="range-out" id="draw-out">10</output>
-        </div>
-      </div>
-
-      <p class="modal-note" id="draw-pool">候选 10 题 · 将随机抽取 10 题</p>
-    </div>
-
-    <div class="modal-foot">
-      <span class="mono" style="font-size:.6875rem;color:var(--muted-2);">随机打乱顺序</span>
-      <span class="spacer"></span>
-      <button class="btn btn-ghost" data-close>取消</button>
-      <button class="btn btn-accent" id="draw-start">开始练习</button>
-    </div>
   </div>
-</div>
+
+  <!-- 右侧栏：最近练习 + 题表 -->
+  <aside class="wb-side">
+    <section class="wb-panel" aria-labelledby="wb-hist-h">
+      <div class="wb-head wb-head--tight">
+        <h2 id="wb-hist-h">最近练习</h2>
+        <span class="wb-hint">点一行回看</span>
+      </div>
+      <div class="mini-list" id="history-list"></div>
+    </section>
+
+    <section class="wb-panel" aria-labelledby="wb-set-h">
+      <div class="wb-head wb-head--tight">
+        <h2 id="wb-set-h">题表 <span class="wb-head-count" id="set-count">0</span></h2>
+        <a class="wb-link" href="question.html" title="去选题页勾选题目，再点「加入题表」">＋ 新建</a>
+      </div>
+      <div class="mini-list" id="set-list"></div>
+    </section>
+  </aside>
+</main>
 
 <script src="assets/js/data.js"></script>
 <script src="assets/js/store.js"></script>
 <script src="assets/js/ui.js"></script>
-<script src="assets/js/home.js"></script>
+<script src="assets/js/workbench.js"></script>
 </body>
 </html>

@@ -322,5 +322,16 @@ window.PB_DATA = (function () {
 
   const TYPE_LABEL = { single: '单选', multiple: '多选', judge: '判断' };
 
+  /* 原型：为内置题目伪造「加入时间」，供首页「最近加入试题」排序。
+     真实项目中由后端返回 createdAt；用户导入的题目会用当前时间。 */
+  const RECENT_IDS = ['os-06', 'ds-08', 'net-10', 'net-06', 'ds-04'];
+  const NOW = Date.now();
+  QUESTIONS.forEach((q, i) => {
+    const rank = RECENT_IDS.indexOf(q.id);
+    q.addedAt = rank > -1
+      ? NOW - (rank + 1) * 4.5 * 3600 * 1000        /* 5 条最近的：4.5h 一档 */
+      : NOW - (30 + i) * 24 * 3600 * 1000;          /* 其余：一个月以前 */
+  });
+
   return { BANKS, QUESTIONS, SETS, HISTORY, TYPE_LABEL };
 })();

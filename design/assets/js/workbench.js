@@ -10,14 +10,34 @@
   const draw = { bankId: null, types: new Set(), scope: 'all', count: 10 };
   let parsedImport = null;
 
+  /* 原型演示开关：?empty=1 时强制四个区块进入空状态，方便验收 */
+  const FORCE_EMPTY = new URLSearchParams(location.search).get('empty') === '1';
+
+  const emptyBlock = (title, desc, action) => `
+    <div class="empty empty--compact">
+      <strong>${title}</strong>
+      <p>${desc}</p>
+      ${action || ''}
+    </div>`;
+
+  function relTime(ts) {
+    const h = (Date.now() - ts) / 3600000;
+    if (h < 0.5) return '刚刚';
+    if (h < 24) return `${Math.round(h)} 小时前`;
+    const d = Math.floor(h / 24);
+    if (d === 1) return '昨天';
+    if (d < 30) return `${d} 天前`;
+    return `${Math.round(d / 30)} 个月前`;
+  }
+
   /* ============================ 顶栏数据 ============================ */
   function renderStats() {
-    const qs = PB.allQuestions();
+    const qs = FORCE_EMPTY ? [] : PB.allQuestions();
     const data = [
-      ['题库', BANKS.length],
+      ['题库', FORCE_EMPTY ? 0 : BANKS.length],
       ['题目', qs.length],
-      ['题表', PB.allSets().length],
-      ['收藏', PB.starred.all().length]
+      ['题表', FORCE_EMPTY ? 0 : PB.allSets().length],
+      ['收藏', FORCE_EMPTY ? 0 : PB.starred.all().length]
     ];
     $('#wb-stats').innerHTML = data.map(([label, value], i) => {
       const sep = i ? '<span class="sep" aria-hidden="true">·</span>' : '';
@@ -27,8 +47,21 @@
 
   /* ============================ 题库 ============================ */
   function renderBanks() {
-    $('#bank-count').textContent = BANKS.length;
-    $('#bank-list').innerHTML = BANKS.map((b) => {
+    const banks = FORCE_EMPTY ? [] : BANKS;
+    $('#bank-count').textContent = banks.length;
+
+    if (!banks.length) {
+      $('#bank-list').innerHTML = emptyBlock(
+        '还没有题库',
+        '题库是题目的容器。先导入一批 JSON，题目会自动归入所选题库。',
+        '<button class="btn btn-ghost btn-sm" data-empty-import>导入第一批题目</button>'
+      );
+      $('#bank-list').querySelector('[data-empty-import]')
+        .addEventListener('click', () => $('#btn-import').click());
+      return;
+    }
+
+    $('#bank-list').innerHTML = banks.map((b) => {
       const qs = PB.bankQuestions(b.id);
       const c = PB.typeCounts(qs);
       return `
@@ -60,12 +93,50 @@
     });
   }
 
+  /* ============================ 最近加入试题 ============================ */
+  function renderRecent() {
+    const list = FORCE_EMPTY ? [] : PB.allQuestions()
+      .filter(q => q.addedAt)
+      .sort((a, b) => b.addedAt - a.addedAt)
+      .slice(0, 5);
+
+    $('#recent-count').textContent = list.length;
+
+    if (!list.length) {
+      $('#recent-list').innerHTML = emptyBlock(
+        '还没有新题加入',
+        '用右上角的「导入」粘贴 JSON，新题会按时间排在最前面。',
+        '<button class="btn btn-ghost btn-sm" data-empty-import>去导入</button>'
+      );
+      $('#recent-list').querySelector('[data-empty-import]')
+        .addEventListener('click', () => $('#btn-import').click());
+      return;
+    }
+
+    $('#recent-list').innerHTML = list.map((q) => {
+      const bank = PB.bankById(q.bank);
+      return `
+      <a class="recent-row" href="question.html?bank=${q.bank}&q=${encodeURIComponent(q.id)}">
+        <span class="tag ${q.type === 'multiple' ? 'tag--accent' : ''}">${TYPE_LABEL[q.type]}</span>
+        <span class="recent-stem" title="${esc(q.stem)}">${esc(q.stem)}</span>
+        <span class="recent-meta mono">
+          <span class="recent-bank">${esc(bank ? bank.name : q.bank)}</span>
+          <span class="recent-time">· ${relTime(q.addedAt)}</span>
+        </span>
+      </a>`;
+    }).join('');
+  }
+
   /* ============================ 最近练习 ============================ */
   function renderHistory() {
     const box = $('#history-list');
-    const list = PB_DATA.HISTORY;
+    const list = FORCE_EMPTY ? [] : PB_DATA.HISTORY;
     if (!list.length) {
-      box.innerHTML = `<p class="mini-empty">还没有练习记录，先抽几道题试试。</p>`;
+      box.innerHTML = emptyBlock(
+        '还没有练习记录',
+        '抽几道题或整表刷一遍，完成后这里会留下答题卡与正确率。',
+        '<a class="btn btn-ghost btn-sm" href="question.html">去挑几道题</a>'
+      );
       return;
     }
     box.innerHTML = list.map((h) => {
@@ -115,11 +186,15 @@
   /* ============================ 题表 ============================ */
   function renderSets() {
     const box = $('#set-list');
-    const sets = PB.allSets();
+    const sets = FORCE_EMPTY ? [] : PB.allSets();
     $('#set-count').textContent = sets.length;
 
     if (!sets.length) {
-      box.innerHTML = `<p class="mini-empty">还没有题表。去选题页勾选题目，点「加入题表」即可。</p>`;
+      box.innerHTML = emptyBlock(
+        '还没有题表',
+        '在题库里勾选题目，点「加入题表」就能把一组题打包，之后整表复刷。',
+        '<a class="btn btn-ghost btn-sm" href="question.html">去选题建表</a>'
+      );
       return;
     }
     box.innerHTML = sets.map((s) => {
@@ -449,7 +524,8 @@
       const toAdd = parsedImport.map((q, i) => Object.assign({}, q, {
         id: `${bankId}-imp-${stamp}-${i}`,
         bank: bankId,
-        sets: []
+        sets: [],
+        addedAt: Date.now() - i          /* 同批导入按顺序微差，保证顺序稳定 */
       }));
       PB.addQuestions(toAdd);
       PBUI.closeModal(modal);
@@ -469,6 +545,7 @@
     PBUI.bindModals();          /* 弹窗是后挂的，需要补一次事件绑定 */
     renderStats();
     renderBanks();
+    renderRecent();
     renderHistory();
     renderSets();
     bindImport();
