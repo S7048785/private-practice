@@ -1,0 +1,1032 @@
+{
+  "banks": [
+    {
+      "id": "net",
+      "name": "计算机网络基础",
+      "desc": "TCP/IP、HTTP、子网划分与拥塞控制",
+      "hoursAgo": 722
+    },
+    {
+      "id": "ds",
+      "name": "数据结构与算法",
+      "desc": "线性表、树、图与复杂度分析",
+      "hoursAgo": 721
+    },
+    {
+      "id": "os",
+      "name": "操作系统原理",
+      "desc": "进程线程、内存管理、文件系统与调度",
+      "hoursAgo": 720
+    }
+  ],
+  "questions": [
+    {
+      "id": "net-01",
+      "bankId": "net",
+      "type": "single",
+      "stem": "HTTP 响应状态码 301 表示下列哪一种语义？",
+      "options": [
+        {
+          "key": "A",
+          "text": "请求成功，响应体中包含结果"
+        },
+        {
+          "key": "B",
+          "text": "资源已永久移动到新位置"
+        },
+        {
+          "key": "C",
+          "text": "资源临时移动，客户端下次仍应使用原地址"
+        },
+        {
+          "key": "D",
+          "text": "服务器内部错误，无法完成请求"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "analysis": "301 Moved Permanently 表示资源被永久重定向，客户端应更新书签与链接；302 Found 才是临时重定向，304 表示资源未修改（协商缓存命中）。",
+      "tags": [
+        "网络协议"
+      ],
+      "hoursAgo": 720
+    },
+    {
+      "id": "net-02",
+      "bankId": "net",
+      "type": "single",
+      "stem": "TCP 建立连接时采用三次握手，其最主要目的是什么？",
+      "options": [
+        {
+          "key": "A",
+          "text": "提高数据传输速率"
+        },
+        {
+          "key": "B",
+          "text": "确认双方的收发能力都正常，并同步初始序列号"
+        },
+        {
+          "key": "C",
+          "text": "避免 IP 地址冲突"
+        },
+        {
+          "key": "D",
+          "text": "对传输数据进行加密"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "analysis": "三次握手让双方各自确认「我能发、你能收」，同时交换并确认初始序列号 ISN，为可靠传输与去重提供基准。两次握手无法让服务端确认客户端已收到自己的 SYN。",
+      "tags": [
+        "网络协议"
+      ],
+      "hoursAgo": 744
+    },
+    {
+      "id": "net-03",
+      "bankId": "net",
+      "type": "multiple",
+      "stem": "下列属于传输层协议的有哪些？（多选）",
+      "options": [
+        {
+          "key": "A",
+          "text": "TCP"
+        },
+        {
+          "key": "B",
+          "text": "UDP"
+        },
+        {
+          "key": "C",
+          "text": "ICMP"
+        },
+        {
+          "key": "D",
+          "text": "ARP"
+        }
+      ],
+      "answer": [
+        "A",
+        "B"
+      ],
+      "analysis": "TCP 与 UDP 位于传输层。ICMP 属于网络层协议（用于差错与控制报文），ARP 用于 IP 到 MAC 的地址解析，工作在链路层与网络层之间。",
+      "tags": null,
+      "hoursAgo": 768
+    },
+    {
+      "id": "net-04",
+      "bankId": "net",
+      "type": "judge",
+      "stem": "UDP 协议提供可靠传输，丢失的报文会自动重传。",
+      "options": [],
+      "answer": [
+        false
+      ],
+      "analysis": "UDP 是无连接、不可靠的数据报协议，不保证顺序、不重传、不做拥塞控制；可靠性需要由应用层自行实现（如 QUIC 在 UDP 之上重建了可靠传输）。",
+      "tags": [
+        "网络协议"
+      ],
+      "hoursAgo": 792
+    },
+    {
+      "id": "net-05",
+      "bankId": "net",
+      "type": "single",
+      "stem": "子网掩码为 255.255.255.192 时，每个子网可用主机地址数量是多少？",
+      "options": [
+        {
+          "key": "A",
+          "text": "62"
+        },
+        {
+          "key": "B",
+          "text": "64"
+        },
+        {
+          "key": "C",
+          "text": "30"
+        },
+        {
+          "key": "D",
+          "text": "126"
+        }
+      ],
+      "answer": [
+        "A"
+      ],
+      "analysis": "192 的二进制为 11000000，主机位 6 位，地址总数 2^6 = 64，扣除网络地址与广播地址后可用 62 个。",
+      "tags": [
+        "网络协议"
+      ],
+      "hoursAgo": 816
+    },
+    {
+      "id": "net-06",
+      "bankId": "net",
+      "type": "multiple",
+      "stem": "相比 HTTP/1.1，HTTP/2 引入的改进包括哪些？（多选）",
+      "options": [
+        {
+          "key": "A",
+          "text": "二进制分帧与多路复用"
+        },
+        {
+          "key": "B",
+          "text": "头部压缩（HPACK）"
+        },
+        {
+          "key": "C",
+          "text": "服务端推送"
+        },
+        {
+          "key": "D",
+          "text": "默认强制加密传输"
+        }
+      ],
+      "answer": [
+        "A",
+        "B",
+        "C"
+      ],
+      "analysis": "HTTP/2 的核心改进是二进制分帧、多路复用、HPACK 头部压缩与服务端推送。它并不强制 TLS——虽然浏览器实现中 h2 基本只在 TLS 上提供。",
+      "tags": [
+        "网络协议"
+      ],
+      "hoursAgo": 18
+    },
+    {
+      "id": "net-07",
+      "bankId": "net",
+      "type": "single",
+      "stem": "TCP 拥塞控制中，触发「快重传」的条件是什么？",
+      "options": [
+        {
+          "key": "A",
+          "text": "重传定时器超时"
+        },
+        {
+          "key": "B",
+          "text": "连续收到三个重复的 ACK"
+        },
+        {
+          "key": "C",
+          "text": "接收窗口变为 0"
+        },
+        {
+          "key": "D",
+          "text": "收到带 RST 标志的报文"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "analysis": "收到 3 个重复 ACK 说明某个报文很可能丢失，但后续报文已到达，此时立即重传而不等超时，并进入快恢复阶段把拥塞窗口减半。",
+      "tags": [
+        "网络协议"
+      ],
+      "hoursAgo": 864
+    },
+    {
+      "id": "net-08",
+      "bankId": "net",
+      "type": "judge",
+      "stem": "DNS 查询默认使用 UDP 53 端口，在响应被截断时会切换到 TCP。",
+      "options": [],
+      "answer": [
+        true
+      ],
+      "analysis": "常规查询走 UDP 以降低开销；当响应超过 512 字节（或 EDNS0 协商的上限）被置 TC 标志时，解析器会改用 TCP 重试，区域传送也使用 TCP。",
+      "tags": [
+        "网络协议"
+      ],
+      "hoursAgo": 888
+    },
+    {
+      "id": "net-09",
+      "bankId": "net",
+      "type": "single",
+      "stem": "OSI 七层模型中，自下而上第三层是什么？",
+      "options": [
+        {
+          "key": "A",
+          "text": "数据链路层"
+        },
+        {
+          "key": "B",
+          "text": "网络层"
+        },
+        {
+          "key": "C",
+          "text": "传输层"
+        },
+        {
+          "key": "D",
+          "text": "会话层"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "analysis": "自下而上依次为：物理层、数据链路层、网络层、传输层、会话层、表示层、应用层。第三层网络层负责寻址与路由。",
+      "tags": [
+        "网络协议"
+      ],
+      "hoursAgo": 912
+    },
+    {
+      "id": "net-10",
+      "bankId": "net",
+      "type": "multiple",
+      "stem": "下列地址中属于私有 IP 地址的有哪些？（多选）",
+      "options": [
+        {
+          "key": "A",
+          "text": "10.0.0.1"
+        },
+        {
+          "key": "B",
+          "text": "172.16.0.1"
+        },
+        {
+          "key": "C",
+          "text": "192.168.1.1"
+        },
+        {
+          "key": "D",
+          "text": "172.32.0.1"
+        }
+      ],
+      "answer": [
+        "A",
+        "B",
+        "C"
+      ],
+      "analysis": "RFC 1918 规定私有地址段为 10.0.0.0/8、172.16.0.0/12、192.168.0.0/16。172.32.0.1 已超出 172.16–172.31 的范围，属于公网地址。",
+      "tags": [
+        "网络协议"
+      ],
+      "hoursAgo": 13.5
+    },
+    {
+      "id": "ds-01",
+      "bankId": "ds",
+      "type": "single",
+      "stem": "快速排序在平均情况下的时间复杂度是多少？",
+      "options": [
+        {
+          "key": "A",
+          "text": "O(n)"
+        },
+        {
+          "key": "B",
+          "text": "O(n log n)"
+        },
+        {
+          "key": "C",
+          "text": "O(n²)"
+        },
+        {
+          "key": "D",
+          "text": "O(log n)"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "analysis": "平均与最优为 O(n log n)，每次划分近似均分时递归深度 log n、每层代价 O(n)；最坏情况（已排序且取端点为枢轴）退化为 O(n²)。",
+      "tags": [
+        "数据结构"
+      ],
+      "hoursAgo": 960
+    },
+    {
+      "id": "ds-02",
+      "bankId": "ds",
+      "type": "judge",
+      "stem": "对二叉搜索树进行中序遍历，可以得到一个有序序列。",
+      "options": [],
+      "answer": [
+        true
+      ],
+      "analysis": "中序（左-根-右）恰好按 key 递增访问，这是 BST 的核心性质，也是验证一棵树是否为合法 BST 的常用手段。",
+      "tags": [
+        "数据结构"
+      ],
+      "hoursAgo": 984
+    },
+    {
+      "id": "ds-03",
+      "bankId": "ds",
+      "type": "single",
+      "stem": "栈这种数据结构的基本特点是？",
+      "options": [
+        {
+          "key": "A",
+          "text": "先进先出"
+        },
+        {
+          "key": "B",
+          "text": "后进先出"
+        },
+        {
+          "key": "C",
+          "text": "随机存取"
+        },
+        {
+          "key": "D",
+          "text": "按优先级出队"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "analysis": "栈只在同一端（栈顶）插入与删除，因此后进先出。函数调用栈、括号匹配、表达式求值都依赖这一特性。",
+      "tags": [
+        "数据结构"
+      ],
+      "hoursAgo": 1008
+    },
+    {
+      "id": "ds-04",
+      "bankId": "ds",
+      "type": "multiple",
+      "stem": "下列排序算法中属于稳定排序的有哪些？（多选）",
+      "options": [
+        {
+          "key": "A",
+          "text": "冒泡排序"
+        },
+        {
+          "key": "B",
+          "text": "归并排序"
+        },
+        {
+          "key": "C",
+          "text": "快速排序"
+        },
+        {
+          "key": "D",
+          "text": "插入排序"
+        }
+      ],
+      "answer": [
+        "A",
+        "B",
+        "D"
+      ],
+      "analysis": "稳定性指相等元素的相对次序在排序后保持不变。冒泡、插入、归并都是稳定的；快速排序在交换过程中会打乱相等元素次序，通常不保证稳定。",
+      "tags": [
+        "数据结构"
+      ],
+      "hoursAgo": 22.5
+    },
+    {
+      "id": "ds-05",
+      "bankId": "ds",
+      "type": "single",
+      "stem": "下列哪一项不属于哈希冲突的常见解决方法？",
+      "options": [
+        {
+          "key": "A",
+          "text": "链地址法"
+        },
+        {
+          "key": "B",
+          "text": "开放定址法"
+        },
+        {
+          "key": "C",
+          "text": "再哈希法"
+        },
+        {
+          "key": "D",
+          "text": "二分查找法"
+        }
+      ],
+      "answer": [
+        "D"
+      ],
+      "analysis": "冲突处理分闭散列（开放定址、再哈希）与开散列（链地址、公共溢出区）。二分查找要求序列有序，与哈希冲突无关。",
+      "tags": [
+        "数据结构"
+      ],
+      "hoursAgo": 1056
+    },
+    {
+      "id": "ds-06",
+      "bankId": "ds",
+      "type": "single",
+      "stem": "含 n 个结点的完全二叉树，其高度（层数）为？",
+      "options": [
+        {
+          "key": "A",
+          "text": "⌊log₂n⌋ + 1"
+        },
+        {
+          "key": "B",
+          "text": "⌈log₂n⌉ - 1"
+        },
+        {
+          "key": "C",
+          "text": "n / 2"
+        },
+        {
+          "key": "D",
+          "text": "√n"
+        }
+      ],
+      "answer": [
+        "A"
+      ],
+      "analysis": "完全二叉树按层编号，第 k 层最多 2^(k-1) 个结点；n 个结点刚好落在第 ⌊log₂n⌋+1 层。",
+      "tags": [
+        "数据结构"
+      ],
+      "hoursAgo": 1080
+    },
+    {
+      "id": "ds-07",
+      "bankId": "ds",
+      "type": "multiple",
+      "stem": "下列属于图的遍历方式的有哪些？（多选）",
+      "options": [
+        {
+          "key": "A",
+          "text": "深度优先遍历（DFS）"
+        },
+        {
+          "key": "B",
+          "text": "广度优先遍历（BFS）"
+        },
+        {
+          "key": "C",
+          "text": "拓扑排序"
+        },
+        {
+          "key": "D",
+          "text": "Dijkstra 算法"
+        }
+      ],
+      "answer": [
+        "A",
+        "B"
+      ],
+      "analysis": "DFS 与 BFS 是两种基本遍历策略。拓扑排序是建立在有向无环图上的偏序求解（常借 DFS 或入度法实现），Dijkstra 是最短路算法，二者不属于遍历本身。",
+      "tags": [
+        "数据结构"
+      ],
+      "hoursAgo": 1104
+    },
+    {
+      "id": "ds-08",
+      "bankId": "ds",
+      "type": "judge",
+      "stem": "单链表支持 O(1) 时间的随机访问。",
+      "options": [],
+      "answer": [
+        false
+      ],
+      "analysis": "链表只能顺着指针依次访问，随机访问第 k 个元素是 O(k)；O(1) 随机访问是数组（顺序表）的特性。",
+      "tags": [
+        "数据结构"
+      ],
+      "hoursAgo": 9
+    },
+    {
+      "id": "os-01",
+      "bankId": "os",
+      "type": "single",
+      "stem": "进程与线程最根本的区别是什么？",
+      "options": [
+        {
+          "key": "A",
+          "text": "进程一定比线程慢"
+        },
+        {
+          "key": "B",
+          "text": "进程拥有独立的地址空间，线程共享所属进程的地址空间"
+        },
+        {
+          "key": "C",
+          "text": "线程不能被调度"
+        },
+        {
+          "key": "D",
+          "text": "进程只能有一个线程"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "analysis": "进程是资源分配的基本单位，拥有独立虚拟地址空间；线程是调度的基本单位，同进程内线程共享代码段、数据段与打开的文件，仅私有栈与寄存器上下文。",
+      "tags": [
+        "操作系统"
+      ],
+      "hoursAgo": 1152
+    },
+    {
+      "id": "os-02",
+      "bankId": "os",
+      "type": "multiple",
+      "stem": "下列情形中会引起进程切换的有哪些？（多选）",
+      "options": [
+        {
+          "key": "A",
+          "text": "时间片用完"
+        },
+        {
+          "key": "B",
+          "text": "进程等待 I/O 而阻塞"
+        },
+        {
+          "key": "C",
+          "text": "更高优先级的进程变为就绪"
+        },
+        {
+          "key": "D",
+          "text": "进程执行了一次算术运算"
+        }
+      ],
+      "answer": [
+        "A",
+        "B",
+        "C"
+      ],
+      "analysis": "切换发生在「运行态让出 CPU」时：时间片耗尽、主动/被动阻塞、被更高优先级抢占。纯计算属于正常执行，不触发调度。",
+      "tags": [
+        "操作系统"
+      ],
+      "hoursAgo": 1176
+    },
+    {
+      "id": "os-03",
+      "bankId": "os",
+      "type": "judge",
+      "stem": "死锁的四个必要条件之一是「资源可剥夺」。",
+      "options": [],
+      "answer": [
+        false
+      ],
+      "analysis": "四个必要条件是：互斥、请求并保持、不可剥夺、循环等待。「不可剥夺」才是条件，可剥夺意味着可以抢回资源，反而不易死锁。",
+      "tags": [
+        "操作系统"
+      ],
+      "hoursAgo": 1200
+    },
+    {
+      "id": "os-04",
+      "bankId": "os",
+      "type": "single",
+      "stem": "下列页面置换算法中，可能出现 Belady 异常的是？",
+      "options": [
+        {
+          "key": "A",
+          "text": "LRU"
+        },
+        {
+          "key": "B",
+          "text": "FIFO"
+        },
+        {
+          "key": "C",
+          "text": "OPT"
+        },
+        {
+          "key": "D",
+          "text": "Clock"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "analysis": null,
+      "tags": [
+        "操作系统"
+      ],
+      "hoursAgo": 1224
+    },
+    {
+      "id": "os-05",
+      "bankId": "os",
+      "type": "single",
+      "stem": "下列哪一项不能引起用户态到内核态的切换？",
+      "options": [
+        {
+          "key": "A",
+          "text": "系统调用"
+        },
+        {
+          "key": "B",
+          "text": "缺页中断"
+        },
+        {
+          "key": "C",
+          "text": "时钟中断"
+        },
+        {
+          "key": "D",
+          "text": "用户态执行普通算术指令"
+        }
+      ],
+      "answer": [
+        "D"
+      ],
+      "analysis": "陷入内核只有三条路径：系统调用、异常（如缺页）、外部中断（如时钟）。普通用户态指令不改变特权级。",
+      "tags": [
+        "操作系统"
+      ],
+      "hoursAgo": 1248
+    },
+    {
+      "id": "os-06",
+      "bankId": "os",
+      "type": "multiple",
+      "stem": "虚拟内存技术带来的好处包括哪些？（多选）",
+      "options": [
+        {
+          "key": "A",
+          "text": "让进程可使用大于物理内存的地址空间"
+        },
+        {
+          "key": "B",
+          "text": "实现进程间的内存隔离与保护"
+        },
+        {
+          "key": "C",
+          "text": "便于代码段与文件页的共享"
+        },
+        {
+          "key": "D",
+          "text": "直接提升 CPU 主频"
+        }
+      ],
+      "answer": [
+        "A",
+        "B",
+        "C"
+      ],
+      "analysis": "虚拟内存提供更大的地址空间、页级保护与共享映射，并支持按需调页。CPU 主频由硬件决定，与内存管理无关。",
+      "tags": [
+        "操作系统"
+      ],
+      "hoursAgo": 4.5
+    },
+    {
+      "id": "net-11",
+      "bankId": "net",
+      "type": "blank",
+      "stem": "OSI 七层模型中，自下而上第三层是 ________ 层。",
+      "options": [],
+      "answer": [
+        "网络"
+      ],
+      "analysis": "自下而上：物理、数据链路、网络、传输、会话、表示、应用。",
+      "tags": [
+        "网络协议",
+        "OSI"
+      ],
+      "hoursAgo": 1.5
+    },
+    {
+      "id": "ds-09",
+      "bankId": "ds",
+      "type": "blank",
+      "stem": "O(n log n) 且稳定的排序算法中，最常用的是 ________ 排序。",
+      "options": [],
+      "answer": [
+        "归并"
+      ],
+      "analysis": "归并排序稳定且稳定在 O(n log n)，代价是需要 O(n) 额外空间。",
+      "tags": [
+        "数据结构",
+        "排序"
+      ],
+      "hoursAgo": 0.5
+    }
+  ],
+  "sheets": [
+    {
+      "id": "set-1",
+      "name": "易错题 · 第一轮",
+      "desc": "跨 3 个题库的错题集合",
+      "hoursAgo": 480
+    },
+    {
+      "id": "set-2",
+      "name": "网络协议速记",
+      "desc": "考前 20 分钟速刷",
+      "hoursAgo": 480
+    },
+    {
+      "id": "set-3",
+      "name": "复杂度与结构专项",
+      "desc": "算法基础巩固",
+      "hoursAgo": 480
+    }
+  ],
+  "sheetItems": [
+    {
+      "id": "item-set-1-0",
+      "sheetId": "set-1",
+      "questionId": "net-01",
+      "sortOrder": 0
+    },
+    {
+      "id": "item-set-1-1",
+      "sheetId": "set-1",
+      "questionId": "net-03",
+      "sortOrder": 1
+    },
+    {
+      "id": "item-set-1-2",
+      "sheetId": "set-1",
+      "questionId": "net-06",
+      "sortOrder": 2
+    },
+    {
+      "id": "item-set-1-3",
+      "sheetId": "set-1",
+      "questionId": "ds-04",
+      "sortOrder": 3
+    },
+    {
+      "id": "item-set-1-4",
+      "sheetId": "set-1",
+      "questionId": "os-01",
+      "sortOrder": 4
+    },
+    {
+      "id": "item-set-1-5",
+      "sheetId": "set-1",
+      "questionId": "os-03",
+      "sortOrder": 5
+    },
+    {
+      "id": "item-set-2-0",
+      "sheetId": "set-2",
+      "questionId": "net-04",
+      "sortOrder": 0
+    },
+    {
+      "id": "item-set-2-1",
+      "sheetId": "set-2",
+      "questionId": "net-05",
+      "sortOrder": 1
+    },
+    {
+      "id": "item-set-2-2",
+      "sheetId": "set-2",
+      "questionId": "net-08",
+      "sortOrder": 2
+    },
+    {
+      "id": "item-set-2-3",
+      "sheetId": "set-2",
+      "questionId": "net-10",
+      "sortOrder": 3
+    },
+    {
+      "id": "item-set-3-0",
+      "sheetId": "set-3",
+      "questionId": "ds-01",
+      "sortOrder": 0
+    },
+    {
+      "id": "item-set-3-1",
+      "sheetId": "set-3",
+      "questionId": "ds-03",
+      "sortOrder": 1
+    },
+    {
+      "id": "item-set-3-2",
+      "sheetId": "set-3",
+      "questionId": "ds-06",
+      "sortOrder": 2
+    },
+    {
+      "id": "item-set-3-3",
+      "sheetId": "set-3",
+      "questionId": "ds-08",
+      "sortOrder": 3
+    }
+  ],
+  "records": [
+    {
+      "publicId": "4e4a3c17-a1e3-40c9-9dde-ec5ce055fbc8",
+      "name": "易错题 · 第一轮",
+      "hoursAgo": 4,
+      "answers": [
+        {
+          "questionId": "net-01",
+          "answer": [
+            "B"
+          ]
+        },
+        {
+          "questionId": "net-03",
+          "answer": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "questionId": "net-06",
+          "answer": [
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "questionId": "ds-04",
+          "answer": [
+            "A",
+            "B",
+            "D"
+          ]
+        },
+        {
+          "questionId": "os-01",
+          "answer": [
+            "A"
+          ]
+        },
+        {
+          "questionId": "os-03",
+          "answer": [
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "publicId": "d27d4776-a0b0-40a7-908a-54fab2ee7b59",
+      "name": "计算机网络基础 · 随机抽题",
+      "hoursAgo": 28,
+      "answers": [
+        {
+          "questionId": "net-01",
+          "answer": [
+            "B"
+          ]
+        },
+        {
+          "questionId": "net-02",
+          "answer": [
+            "B"
+          ]
+        },
+        {
+          "questionId": "net-03",
+          "answer": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "questionId": "net-04",
+          "answer": [
+            false
+          ]
+        },
+        {
+          "questionId": "net-05",
+          "answer": [
+            "A"
+          ]
+        },
+        {
+          "questionId": "net-06",
+          "answer": [
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "questionId": "net-07",
+          "answer": [
+            "B"
+          ]
+        },
+        {
+          "questionId": "net-08",
+          "answer": [
+            false
+          ]
+        },
+        {
+          "questionId": "net-09",
+          "answer": [
+            "A"
+          ]
+        },
+        {
+          "questionId": "net-10",
+          "answer": [
+            "D"
+          ]
+        }
+      ]
+    },
+    {
+      "publicId": "a2ee8a48-c6af-4a39-8e81-e98592fd18b5",
+      "name": "数据结构与算法 · 随机抽题",
+      "hoursAgo": 48,
+      "answers": [
+        {
+          "questionId": "ds-01",
+          "answer": [
+            "B"
+          ]
+        },
+        {
+          "questionId": "ds-02",
+          "answer": [
+            true
+          ]
+        },
+        {
+          "questionId": "ds-03",
+          "answer": [
+            "B"
+          ]
+        },
+        {
+          "questionId": "ds-04",
+          "answer": [
+            "A",
+            "B",
+            "D"
+          ]
+        },
+        {
+          "questionId": "ds-05",
+          "answer": [
+            "D"
+          ]
+        },
+        {
+          "questionId": "ds-06",
+          "answer": [
+            "B"
+          ]
+        },
+        {
+          "questionId": "ds-07",
+          "answer": [
+            "C"
+          ]
+        },
+        {
+          "questionId": "ds-08",
+          "answer": [
+            true
+          ]
+        }
+      ]
+    }
+  ]
+}
