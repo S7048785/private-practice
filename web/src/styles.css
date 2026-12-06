@@ -45,6 +45,7 @@
 
   /* 纸本独有的补充 token：烧橙强调色、最弱一档的元信息文字 */
   --brand: #c2410c;
+  --brand-ink: #8c2e06; /* 原型 --accent-ink：烧橙按钮 hover 深化色 */
   --brand-foreground: #fcf8ef;
   --faint: #9c9282;
 
@@ -98,6 +99,7 @@
   --ring: #4b4238;
 
   --brand: #e9773e;
+  --brand-ink: #f2a075;
   --brand-foreground: #17130f;
   --faint: #8a8073;
 
@@ -138,6 +140,7 @@
   --color-ring: var(--ring);
 
   --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
   --color-brand-foreground: var(--brand-foreground);
   --color-faint: var(--faint);
 

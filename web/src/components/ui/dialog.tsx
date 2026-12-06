@@ -20,13 +20,23 @@ export const DialogPortal: typeof DialogPrimitive.Portal =
 export function DialogTrigger(
   props: DialogPrimitive.Trigger.Props,
 ): React.ReactElement {
-  return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;
+  return (
+    <DialogPrimitive.Trigger
+      data-slot="dialog-trigger"
+      {...props}
+    />
+  );
 }
 
 export function DialogClose(
   props: DialogPrimitive.Close.Props,
 ): React.ReactElement {
-  return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
+  return (
+    <DialogPrimitive.Close
+      data-slot="dialog-close"
+      {...props}
+    />
+  );
 }
 
 export function DialogBackdrop({
@@ -99,7 +109,12 @@ export function DialogPopup({
             <DialogPrimitive.Close
               aria-label="Close"
               className="absolute end-2 top-2"
-              render={<Button size="icon" variant="ghost" />}
+              render={
+                <Button
+                  size="icon"
+                  variant="ghost"
+                />
+              }
               {...closeProps}
             >
               <XIcon />
@@ -142,7 +157,7 @@ export function DialogFooter({
   const defaultProps = {
     className: cn(
       "flex flex-col-reverse gap-2 px-6 sm:flex-row sm:justify-end sm:rounded-b-[calc(var(--radius-2xl)-1px)]",
-      variant === "default" && "border-t bg-muted/72 py-4",
+      variant === "default" && "border-t border-border bg-muted/72 py-4",
       variant === "bare" &&
         "in-[[data-slot=dialog-popup]:has([data-slot=dialog-panel])]:pt-3 pt-4 pb-6",
       className,
@@ -200,7 +215,10 @@ export function DialogPanel({
   };
 
   return (
-    <ScrollArea overscrollContain scrollFade={scrollFade}>
+    <ScrollArea
+      overscrollContain
+      scrollFade={scrollFade}
+    >
       {useRender({
         defaultTagName: "div",
         props: mergeProps<"div">(defaultProps, props),
