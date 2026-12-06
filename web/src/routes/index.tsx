@@ -46,7 +46,10 @@ function HomePage() {
     <>
       <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-md">
         <div className="mx-auto flex min-h-13.5 w-full max-w-310 flex-wrap items-center gap-3.5 px-5 py-1.5 sm:px-8">
-          <Link to="/" className="flex flex-none items-center gap-2.5">
+          <Link
+            to="/"
+            className="flex flex-none items-center gap-2.5"
+          >
             <span
               aria-hidden
               className="grid grid-cols-2 gap-0.75 border border-border-strong p-1.25 rounded-md"
@@ -56,14 +59,19 @@ function HomePage() {
               <i className="size-1.5 rounded-full border border-border-strong" />
               <i className="size-1.5 rounded-full border border-border-strong" />
             </span>
-            <span className="font-heading text-base font-semibold tracking-[.06em]">练习簿</span>
+            <span className="font-heading text-base font-semibold tracking-[.06em]">
+              练习簿
+            </span>
           </Link>
 
-          <span aria-hidden className="hidden h-4.5 w-px bg-line sm:block" />
+          <span
+            aria-hidden
+            className="hidden h-4.5 w-px bg-line sm:block"
+          />
 
           <dl
             aria-label="数据概览"
-            className="order-3 flex basis-full flex-wrap items-center gap-[7px] font-mono text-xs text-muted-foreground sm:order-none sm:basis-auto sm:gap-[9px]"
+            className="order-3 flex basis-full flex-wrap items-center gap-1.75 font-mono text-xs text-muted-foreground sm:order-0 sm:basis-auto sm:gap-2.25"
           >
             {(
               [
@@ -73,10 +81,17 @@ function HomePage() {
                 ["收藏", counts.starred],
               ] as const
             ).map(([label, value], index) => (
-              <div key={label} className="flex items-baseline gap-[5px]">
+              <div
+                key={label}
+                className="flex items-baseline gap-1.25"
+              >
                 {index ? <span className="text-line-strong">·</span> : null}
-                <dt className="text-[11px] tracking-[.1em] text-faint">{label}</dt>
-                <dd className="font-medium tabular-nums text-foreground">{value}</dd>
+                <dt className="text-[11px] tracking-widest text-faint">
+                  {label}
+                </dt>
+                <dd className="font-medium tabular-nums text-foreground">
+                  {value}
+                </dd>
               </div>
             ))}
           </dl>
@@ -102,13 +117,20 @@ function HomePage() {
 
         <div className="flex min-w-0 flex-col gap-5.5">
           <BanksSection banks={banks} />
-          <RecentQuestionsSection questions={recentQuestions} bankNames={bankNames} />
+          <RecentQuestionsSection
+            questions={recentQuestions}
+            bankNames={bankNames}
+          />
         </div>
 
-        <aside className="flex flex-col gap-[18px] lg:sticky lg:top-[68px] lg:self-start">
+        <aside className="flex flex-col gap-4.5 lg:sticky lg:top-17 lg:self-start">
           <RecentPracticesSection practices={recentPractices} />
           <SheetsSection sheets={sheets} />
-          <StarredSection questions={starred} total={counts.starred} bankNames={bankNames} />
+          <StarredSection
+            questions={starred}
+            total={counts.starred}
+            bankNames={bankNames}
+          />
         </aside>
       </main>
     </>

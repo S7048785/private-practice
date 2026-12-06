@@ -31,11 +31,15 @@ export function SheetsSection({ sheets }: { sheets: SheetSummary[] }) {
               to="/questions"
               className="grid grid-cols-[30px_minmax(0,1fr)_auto] items-center gap-2 border-b border-border py-2.5 transition-colors last:border-b-0 hover:bg-card/60"
             >
-              <span className="grid h-[22px] w-7 place-items-center border border-border-strong bg-background font-mono text-[11px] tabular-nums text-foreground-soft rounded-[2px]">
+              <span className="grid h-5.5 w-7 place-items-center border border-border-strong bg-background font-mono text-[11px] tabular-nums text-foreground-soft rounded-[2px]">
                 {sheet.questionCount}
               </span>
-              <span className="truncate text-sm text-foreground">{sheet.name}</span>
-              <span className="font-mono text-[11px] tracking-wider text-faint">刷 →</span>
+              <span className="truncate text-sm text-foreground">
+                {sheet.name}
+              </span>
+              <span className="font-mono text-[11px] tracking-wider text-faint">
+                刷 →
+              </span>
             </Link>
           ))}
         </div>
@@ -44,7 +48,11 @@ export function SheetsSection({ sheets }: { sheets: SheetSummary[] }) {
           title="还没有题表"
           desc="在题库里勾选题目，点「加入题表」就能把一组题打包，之后整表复刷。"
           action={
-            <Button variant="ghost" className={ghostSmClass} render={<Link to="/questions" />}>
+            <Button
+              variant="ghost"
+              className={ghostSmClass}
+              render={<Link to="/questions" />}
+            >
               去选题建表
             </Button>
           }
