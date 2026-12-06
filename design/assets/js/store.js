@@ -12,7 +12,10 @@ window.PB = (function () {
     imported: 'pb.imported',
     session: 'pb.session',
     result: 'pb.result',
-    practiced: 'pb.practiced'
+    practiced: 'pb.practiced',
+    deleted: 'pb.deleted',
+    edits: 'pb.edits',
+    pageSize: 'pb.pageSize'
   };
 
   const read = (store, key, fallback) => {
@@ -56,10 +59,19 @@ window.PB = (function () {
     }
   };
 
-  /* —————————— 题目（内置 + 用户导入） —————————— */
+  /* —————————— 题目（内置 + 用户导入 − 已删除 + 编辑覆盖） —————————— */
   function allQuestions() {
     const imported = read(localStorage, K.imported, []);
-    return D.QUESTIONS.concat(imported);
+    const deleted = read(localStorage, K.deleted, []);
+    const edits = read(localStorage, K.edits, {});
+    return D.QUESTIONS.concat(imported)
+      .filter(q => !deleted.includes(q.id))
+      .map(q => {
+        const patch = edits[q.id];
+        if (!patch) return q;
+        /* 覆盖时锁住 id / bank / addedAt，避免编辑把归属改坏 */
+        return Object.assign({}, q, patch, { id: q.id, bank: q.bank, addedAt: q.addedAt });
+      });
   }
   const byId = (id) => allQuestions().find(q => q.id === id);
   const byIds = (ids) => ids.map(byId).filter(Boolean);
@@ -68,6 +80,29 @@ window.PB = (function () {
     const imported = read(localStorage, K.imported, []);
     write(localStorage, K.imported, imported.concat(list));
   }
+
+  /* 删除：内置题不能从源数组里拿掉，用一份删除名单兜住 */
+  function deleteQuestions(ids) {
+    const deleted = read(localStorage, K.deleted, []);
+    ids.forEach(id => { if (!deleted.includes(id)) deleted.push(id); });
+    write(localStorage, K.deleted, deleted);
+
+    const st = starred.all().filter(id => !ids.includes(id));
+    write(localStorage, K.starred, st);
+  }
+
+  /* 编辑：同样用覆盖表，内置题与导入题一视同仁 */
+  function updateQuestion(id, patch) {
+    const edits = read(localStorage, K.edits, {});
+    edits[id] = Object.assign({}, edits[id], patch);
+    write(localStorage, K.edits, edits);
+  }
+
+  /* 每页条数偏好 */
+  const pageSize = {
+    get: () => Number(localStorage.getItem(K.pageSize)) || 10,
+    set: (n) => localStorage.setItem(K.pageSize, String(n))
+  };
 
   /* —————————— 题表 —————————— */
   function allSets() {
@@ -137,7 +172,7 @@ window.PB = (function () {
 
   return {
     theme, starred,
-    allQuestions, byId, byIds, addQuestions,
+    allQuestions, byId, byIds, addQuestions, deleteQuestions, updateQuestion, pageSize,
     allSets, setById, createSet,
     bankById, bankQuestions, setQuestions, typeCounts,
     session, result, isCorrect, normalize,

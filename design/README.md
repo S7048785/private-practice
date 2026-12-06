@@ -31,7 +31,7 @@
 |---|---|---|
 | 首页（工作台） | `index.html` | 无 Hero；数据进顶栏，左主区题库 + 最近加入试题，右侧栏最近练习 + 题表；四区都有空状态 |
 | 首页（编辑版 · 归档） | `index-hero.html` | 早期带 Hero 的版本，保留用于对比，顶部有跳回工作台的提示条 |
-| 题库 / 选题 | `question.html` | 题库·题表·题型·关键词四维筛选；勾选；右侧详情（题干/选项/答案/解析）；导入试题；加入题表；立即练习 |
+| 题库 / 选题 | `question.html` | 四维筛选；分页（页码可输入、每页 10/20/50 条）；勾选；右侧详情（题干/选项/答案/解析）；导入试题；批量删除；单题编辑；加入题表；立即练习 |
 | 刷题 | `practice.html` | 顶部进度 + 退出；左侧答题卡跳题；单选/多选/判断作答；交卷（有未答会二次确认） |
 | 总结 | `summary.html` | 与刷题页同一布局，左侧对绿错红未答虚线；右侧逐题回看选项对错 + 解析（无解析不显示）；返回首页 / 重新刷题 / 加入题表 |
 
@@ -116,7 +116,9 @@ design/
 
 | 原型方法 | 建议接口 |
 |---|---|
-| `PB.allQuestions / bankQuestions` | `GET /banks/:id/questions` |
+| `PB.allQuestions / bankQuestions` | `GET /banks/:id/questions?page=1&size=10` |
+| `PB.deleteQuestions` | `DELETE /questions`（body 传 id 数组，或逐个 `DELETE /questions/:id`） |
+| `PB.updateQuestion` | `PATCH /questions/:id` |
 | `PB.addQuestions` | `POST /questions/import`（body 即上面的 JSON 数组） |
 | `PB.allSets / createSet` | `GET /sets`、`POST /sets` |
 | 抽题 | `GET /banks/:id/draw?types=single,multiple&count=10&scope=star` |
@@ -145,3 +147,7 @@ design/
 - 数据是 mock + localStorage，刷新会保留导入与新建题表，但不存在真实账号与多设备同步。
 - 富文本题干未支持（纯文本），接后端时若要支持公式/图片，`stem` 需换成 HTML 或 Markdown 字段。
 - 抽题"仅未练习过"依赖本机记录的 `pb.practiced`，换设备会失效。
+- 删除与编辑都用"覆盖层"实现：内置题来自 `data.js` 不能真删，所以删除写进 `pb.deleted` 名单、编辑写进 `pb.edits` 覆盖表，`allQuestions()` 读取时合并。接后端后这两层直接换成一个 `DELETE` / `PATCH` 即可。
+- 分页在前端切片完成，属于原型做法；真实数据量下应由后端分页。
+- 删除与编辑都用"覆盖层"实现：内置题来自 `data.js` 不能真删，所以删除写进 `pb.deleted` 名单、编辑写进 `pb.edits` 覆盖表，`allQuestions()` 读取时合并。接后端后这两层直接换成一个 `DELETE` / `PATCH` 即可。
+- 分页在前端切片完成，属于原型做法；真实数据量下应由后端分页。

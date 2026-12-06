@@ -87,6 +87,32 @@
         <strong>没有匹配的题目</strong>
         换一个关键词，或把筛选条件放宽一点。
       </div>
+
+      <!-- 分页：< 页码 / 总页 > + 每页条数 -->
+      <div class="list-foot" id="list-foot" hidden>
+        <span class="list-foot-info mono" id="page-info">—</span>
+        <span class="spacer"></span>
+        <label class="page-size">
+          <span class="page-size-label">每页</span>
+          <select class="select select--xs" id="page-size" aria-label="每页显示条目数">
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+          </select>
+          <span class="page-size-label">条</span>
+        </label>
+        <nav class="pager" id="pager" aria-label="题目分页">
+          <button class="pager-btn" data-page="prev" aria-label="上一页">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <input class="pager-input" id="page-input" type="text" inputmode="numeric" value="1"
+                 aria-label="当前页码" autocomplete="off">
+          <span class="pager-total mono" id="page-total">/ 1</span>
+          <button class="pager-btn" data-page="next" aria-label="下一页">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </nav>
+      </div>
     </section>
 
     <!-- 右：题目详情 -->
@@ -101,6 +127,7 @@
 <div class="actionbar">
   <div class="actionbar-inner">
     <span class="pick-count">已选 <b id="ab-count">0</b> 题</span>
+    <button class="btn btn-ghost btn-sm btn-danger" id="btn-delete" disabled>删除</button>
     <span class="mono" style="font-size:.6875rem;color:var(--muted-2)" id="ab-hint">勾选后可批量练习或存入题表</span>
     <span class="spacer"></span>
     <button class="btn btn-ghost" id="btn-add-set" disabled>加入题表</button>
@@ -170,6 +197,53 @@
       <span class="spacer"></span>
       <button class="btn btn-ghost" data-close>取消</button>
       <button class="btn btn-solid" id="btn-set-create" disabled>创建题表</button>
+    </div>
+  </div>
+</div>
+
+<!-- ——————————————— 编辑试题弹窗 ——————————————— -->
+<div class="modal" id="modal-edit" hidden>
+  <div class="modal-card modal-card--wide" role="dialog" aria-modal="true" aria-labelledby="edit-title">
+    <div class="modal-head">
+      <div>
+        <h2 id="edit-title">编辑试题</h2>
+        <p id="edit-sub">修改会立即生效，只影响本机数据。</p>
+      </div>
+      <button class="modal-close" data-close aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <span class="field-label">题型</span>
+        <div class="edit-types" id="edit-types">
+          <button class="chip" data-etype="single" aria-pressed="false">单选</button>
+          <button class="chip" data-etype="multiple" aria-pressed="false">多选</button>
+          <button class="chip" data-etype="judge" aria-pressed="false">判断</button>
+        </div>
+      </div>
+
+      <label class="field">
+        <span class="field-label">题干</span>
+        <textarea class="textarea" id="edit-stem" style="min-height:76px" data-autofocus></textarea>
+      </label>
+
+      <div class="field">
+        <span class="field-label">选项与正确答案（点亮左侧字母即为答案）</span>
+        <div class="edit-opts" id="edit-opts"></div>
+        <button class="btn btn-quiet btn-sm" id="edit-add-opt" style="align-self:flex-start;margin-top:4px;">＋ 添加选项</button>
+      </div>
+
+      <label class="field">
+        <span class="field-label">解析（可留空）</span>
+        <textarea class="textarea" id="edit-analysis" style="min-height:64px"></textarea>
+      </label>
+
+      <div class="import-err" id="edit-err" hidden></div>
+    </div>
+    <div class="modal-foot">
+      <span class="modal-note">答案至少选一个</span>
+      <span class="spacer"></span>
+      <button class="btn btn-ghost" data-close>取消</button>
+      <button class="btn btn-solid" id="edit-save">保存修改</button>
     </div>
   </div>
 </div>

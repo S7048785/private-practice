@@ -1315,6 +1315,155 @@
 .score-item--ok .v { color: var(--ok); }
 .score-item--err .v { color: var(--err); }
 
+/* ============================== 列表底部分页 ============================== */
+.list-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  padding: 14px 2px 0;
+  margin-top: 2px;
+  border-top: 1px solid var(--line);
+}
+.list-foot .spacer { margin-left: auto; }
+.list-foot-info {
+  font-size: .6875rem;
+  color: var(--muted);
+  letter-spacing: .04em;
+}
+
+.page-size {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: .6875rem;
+  color: var(--muted);
+  letter-spacing: .04em;
+}
+.select--xs {
+  min-height: 32px;
+  padding: 0 24px 0 8px;
+  font-size: .75rem;
+  background-position: right 7px center;
+}
+
+/* 分页器：< [页码] / 总数 > */
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pager-btn {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: var(--r-1);
+  color: var(--muted);
+  transition:
+    background var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+.pager-btn:hover:not(:disabled) { background: var(--paper-sink); color: var(--ink); }
+.pager-btn:disabled { opacity: .3; cursor: not-allowed; }
+
+.pager-input {
+  width: 52px;
+  height: 32px;
+  padding: 0 4px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--paper-raise);
+  border: 1px solid var(--line);
+  border-radius: var(--r-1);
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+.pager-input:hover { border-color: var(--line-strong); }
+.pager-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-tint);
+}
+.pager-total {
+  font-size: .8125rem;
+  color: var(--muted);
+  letter-spacing: .08em;
+}
+
+/* 危险动作：安静的红 */
+.btn-danger {
+  color: var(--err);
+  border-color: color-mix(in srgb, var(--err) 38%, transparent);
+}
+.btn-danger:hover:not(:disabled) {
+  background: var(--err-tint);
+  border-color: var(--err);
+  color: var(--err);
+}
+
+/* ============================== 编辑试题弹窗 ============================== */
+.edit-types { display: flex; gap: 8px; }
+/* 表单字段多，收紧一点让四项选项 + 解析尽量一屏放下 */
+#modal-edit .modal-body { gap: var(--sp-4); }
+#modal-edit .textarea { min-height: 64px; }
+
+.edit-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+}
+.edit-opt {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 30px;
+  gap: 8px;
+  align-items: center;
+}
+.edit-opt .input { min-height: 38px; font-size: .875rem; }
+
+/* 点亮字母 = 设为正确答案 */
+.edit-opt-mark {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  color: var(--muted);
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  transition:
+    background var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+.edit-opt-mark:hover { border-color: var(--ok); color: var(--ok); }
+.edit-opt-mark[aria-pressed="true"] {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #FCF8EF;
+}
+[data-theme="dark"] .edit-opt-mark[aria-pressed="true"] { color: #17130F; }
+
+.edit-opt-del {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-1);
+  color: var(--muted-2);
+  transition: color var(--dur-fast), background var(--dur-fast);
+}
+.edit-opt-del:hover { color: var(--err); background: var(--err-tint); }
+.edit-opt-del[hidden] { display: none; }
+
 /* ============================== 响应式收口 ============================== */
 @media (max-width: 720px) {
   .topbar-title { display: none; }

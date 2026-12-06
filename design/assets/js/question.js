@@ -14,7 +14,9 @@
     keyword: '',
     picked: new Set(),
     activeId: null,
-    deepLink: null
+    deepLink: null,
+    page: 1,
+    pageSize: PB.pageSize.get()
   };
 
   let filtered = [];
@@ -69,16 +71,21 @@
       ? '全部题库'
       : PB.bankById(state.bank).name;
 
+    /* 深链题目若不在当前页，先把页码翻到它所在的那一页 */
+    const target = state.deepLink && filtered.find(q => q.id === state.deepLink);
+    if (target) {
+      state.page = Math.floor(filtered.indexOf(target) / state.pageSize) + 1;
+      state.deepLink = null;
+    }
+
     renderList();
 
     /* 优先定位 URL 指定的题目，否则选中第一题，右侧面板不留空 */
-    const target = state.deepLink && filtered.find(q => q.id === state.deepLink);
     const initial = target
       || (filtered.length && !filtered.some(q => q.id === state.activeId) ? filtered[0] : null);
 
     if (initial) {
       state.activeId = initial.id;
-      state.deepLink = null;
       renderDetail(initial);
       const row = document.querySelector(`.qrow[data-id="${initial.id}"]`);
       if (row) {
@@ -90,7 +97,9 @@
     syncBar();
   }
 
-  /* —————————— 列表 —————————— */
+  /* —————————— 列表（按页渲染） —————————— */
+  const pageCount = () => Math.max(1, Math.ceil(filtered.length / state.pageSize));
+
   function renderList() {
     const box = $('#qlist');
     const empty = $('#qlist-empty');
@@ -98,22 +107,32 @@
     if (!filtered.length) {
       box.innerHTML = '';
       empty.hidden = false;
+      $('#list-foot').hidden = true;
       renderDetail(null);
       return;
     }
     empty.hidden = true;
 
-    box.innerHTML = filtered.map((q, i) => {
+    /* 页数收敛：删除或筛选后当前页可能越界 */
+    const pages = pageCount();
+    if (state.page > pages) state.page = pages;
+    if (state.page < 1) state.page = 1;
+
+    const start = (state.page - 1) * state.pageSize;
+    const rows = filtered.slice(start, start + state.pageSize);
+
+    box.innerHTML = rows.map((q, i) => {
+      const idx = start + i + 1;
       const bank = PB.bankById(q.bank);
       const setNames = PB.allSets().filter(s => s.qids.includes(q.id)).map(s => s.name);
       return `
       <div class="qrow" role="button" tabindex="0" data-id="${q.id}"
            aria-selected="${state.activeId === q.id}">
         <button class="check" role="checkbox" aria-checked="${state.picked.has(q.id)}"
-                data-pick="${q.id}" aria-label="选择第 ${i + 1} 题">
+                data-pick="${q.id}" aria-label="选择第 ${idx} 题">
           ${PBUI.ICON.check}
         </button>
-        <span class="qrow-idx mono">${PBUI.pad2(i + 1)}</span>
+        <span class="qrow-idx mono">${PBUI.pad2(idx)}</span>
         <div class="qrow-body">
           <p class="qrow-stem">${esc(q.stem)}</p>
           <div class="qrow-sub">
@@ -156,6 +175,71 @@
         if (state.activeId === btn.dataset.star) renderDetail(PB.byId(state.activeId));
       });
     });
+
+    renderFoot();
+  }
+
+  /* —————————— 分页器 —————————— */
+  function renderFoot() {
+    const foot = $('#list-foot');
+    const total = filtered.length;
+    if (!total) { foot.hidden = true; return; }
+    foot.hidden = false;
+
+    const pages = pageCount();
+    const start = (state.page - 1) * state.pageSize + 1;
+    const end = Math.min(state.page * state.pageSize, total);
+
+    $('#page-info').textContent = `${start}–${end} / 共 ${total} 题`;
+    $('#page-total').textContent = `/ ${pages}`;
+    $('#page-size').value = String(state.pageSize);
+
+    const input = $('#page-input');
+    if (document.activeElement !== input) input.value = state.page;
+
+    document.querySelector('[data-page="prev"]').disabled = state.page <= 1;
+    document.querySelector('[data-page="next"]').disabled = state.page >= pages;
+  }
+
+  function gotoPage(n) {
+    const next = Math.min(Math.max(1, n), pageCount());
+    if (next !== state.page) {
+      state.page = next;
+      renderList();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      renderFoot();
+    }
+  }
+
+  function bindPager() {
+    $('#pager').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-page]');
+      if (!btn) return;
+      gotoPage(state.page + (btn.dataset.page === 'next' ? 1 : -1));
+    });
+
+    const input = $('#page-input');
+    const commit = () => {
+      const n = parseInt(input.value.replace(/\D/g, ''), 10);
+      if (!n) { input.value = state.page; return; }
+      gotoPage(n);
+    };
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); commit(); input.blur(); }
+    });
+    input.addEventListener('change', commit);
+    input.addEventListener('blur', () => {
+      if (document.activeElement !== input) return;
+      commit();
+    });
+
+    $('#page-size').addEventListener('change', (e) => {
+      state.pageSize = Number(e.target.value) || 10;
+      PB.pageSize.set(state.pageSize);
+      state.page = 1;
+      renderList();
+    });
   }
 
   function selectRow(id) {
@@ -181,6 +265,7 @@
     $('#ab-count').textContent = n;
     $('#btn-practice').disabled = n === 0;
     $('#btn-add-set').disabled = n === 0;
+    $('#btn-delete').disabled = n === 0;
     $('#ab-hint').textContent = n === 0
       ? '勾选后可批量练习或存入题表'
       : `来自 ${new Set([...state.picked].map(id => PB.byId(id).bank)).size} 个题库`;
@@ -200,6 +285,10 @@
         <span class="tag ${q.type === 'multiple' ? 'tag--accent' : ''}">${TYPE_LABEL[q.type]}</span>
         <span class="tag">${esc(bank ? bank.name : q.bank)}</span>
         <span class="spacer" style="margin-left:auto"></span>
+        <button class="star-btn" data-detail-edit="${q.id}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16v4z" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke-linecap="round"/></svg>
+          编辑
+        </button>
         <button class="star-btn" data-detail-star="${q.id}" aria-pressed="${starred}">
           ${starred ? PBUI.ICON.starFill : PBUI.ICON.star} ${starred ? '已收藏' : '收藏'}
         </button>
@@ -223,6 +312,8 @@
           <p class="detail-analysis">${esc(q.analysis)}</p>
         </div>` : ''}
       </div>`;
+
+    box.querySelector('[data-detail-edit]').addEventListener('click', () => openEdit(PB.byId(q.id)));
 
     const star = box.querySelector('[data-detail-star]');
     star.addEventListener('click', () => {
@@ -250,6 +341,29 @@
       document.querySelectorAll('[data-pick]').forEach(b =>
         b.setAttribute('aria-checked', 'false'));
       syncBar();
+    });
+
+    /* 批量删除 */
+    $('#btn-delete').addEventListener('click', async () => {
+      const ids = filtered.filter(q => state.picked.has(q.id)).map(q => q.id);
+      const targets = ids.length ? ids : [...state.picked];
+      if (!targets.length) return;
+
+      const ok = await PBUI.confirm({
+        title: `删除 ${targets.length} 道题？`,
+        body: '这些题会从题库、抽题范围与收藏中移除，删除后不可恢复。',
+        confirmText: '删除',
+        cancelText: '取消',
+        danger: true
+      });
+      if (!ok) return;
+
+      PB.deleteQuestions(targets);
+      targets.forEach(id => state.picked.delete(id));
+      if (targets.includes(state.activeId)) state.activeId = null;
+
+      apply();
+      PBUI.toast(`已删除 ${targets.length} 题`);
     });
 
     $('#btn-practice').addEventListener('click', () => {
@@ -290,6 +404,172 @@
         PB.allSets().map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
       renderList();
     });
+  }
+
+  /* —————————— 编辑试题 —————————— */
+  const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+  const editState = { id: null, type: 'single', options: [], answers: new Set() };
+
+  function openEdit(q) {
+    if (!q) return;
+    editState.id = q.id;
+    editState.type = q.type;
+    editState.options = q.options.map(o => ({ k: o.k, t: o.t }));
+    editState.answers = new Set(q.answer);
+
+    $('#edit-stem').value = q.stem;
+    $('#edit-analysis').value = q.analysis || '';
+    $('#edit-err').hidden = true;
+    $('#edit-sub').textContent = `${PB.bankById(q.bank).name} · 修改会立即生效，只影响本机数据`;
+
+    paintEditType();
+    renderEditOpts();
+    PBUI.openModal('modal-edit');
+  }
+
+  function paintEditType() {
+    $('#edit-types').querySelectorAll('[data-etype]').forEach(b =>
+      b.setAttribute('aria-pressed', b.dataset.etype === editState.type));
+    /* 判断题选项固定为 正确/错误，不允许增删 */
+    $('#edit-add-opt').style.display = editState.type === 'judge' ? 'none' : '';
+  }
+
+  function renderEditOpts() {
+    const box = $('#edit-opts');
+    const lock = editState.type === 'judge' || editState.options.length <= 2;
+
+    box.innerHTML = editState.options.map(o => `
+      <div class="edit-opt" data-k="${o.k}">
+        <button class="edit-opt-mark" data-mark="${o.k}"
+          aria-pressed="${editState.answers.has(o.k)}"
+          aria-label="把 ${o.k} 设为正确答案">${o.k}</button>
+        <input class="input" data-text="${o.k}" value="${esc(o.t)}" placeholder="选项内容">
+        <button class="edit-opt-del" data-del="${o.k}" aria-label="删除选项 ${o.k}" ${lock ? 'hidden' : ''}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke-linecap="round"/></svg>
+        </button>
+      </div>`).join('');
+
+    box.querySelectorAll('[data-mark]').forEach(b =>
+      b.addEventListener('click', () => toggleMark(b.dataset.mark)));
+
+    box.querySelectorAll('[data-text]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const o = editState.options.find(x => x.k === inp.dataset.text);
+        if (o) o.t = inp.value;
+      });
+    });
+
+    box.querySelectorAll('[data-del]').forEach(b =>
+      b.addEventListener('click', () => removeOption(b.dataset.del)));
+  }
+
+  function toggleMark(k) {
+    if (editState.type === 'multiple') {
+      if (editState.answers.has(k)) editState.answers.delete(k);
+      else editState.answers.add(k);
+    } else {
+      editState.answers = new Set([k]);      /* 单选 / 判断：点一个即替换 */
+    }
+    renderEditOpts();
+  }
+
+  /* 选项键始终连续：A B C D E F */
+  function rekey() {
+    editState.options = editState.options.map((o, i) => ({ k: LETTERS[i], t: o.t }));
+  }
+
+  function setType(next) {
+    if (next === editState.type) return;
+    const oldKeys = editState.options.map(o => o.k);
+    const answerIdx = [...editState.answers].map(k => oldKeys.indexOf(k)).filter(i => i > -1);
+
+    editState.type = next;
+
+    if (next === 'judge') {
+      editState.options = [{ k: 'T', t: '正确' }, { k: 'F', t: '错误' }];
+      const first = answerIdx.length && oldKeys[answerIdx[0]] === 'B' ? 'F' : 'T';
+      editState.answers = new Set([first]);
+    } else {
+      rekey();
+      editState.answers = new Set(
+        answerIdx.map(i => LETTERS[i]).filter(Boolean).slice(0, next === 'single' ? 1 : 6)
+      );
+      if (!editState.answers.size && editState.options.length) {
+        editState.answers = new Set([LETTERS[0]]);
+      }
+    }
+
+    paintEditType();
+    renderEditOpts();
+  }
+
+  function addOption() {
+    if (editState.options.length >= LETTERS.length) { PBUI.toast('最多 6 个选项'); return; }
+    const k = LETTERS[editState.options.length];
+    editState.options.push({ k, t: '' });
+    renderEditOpts();
+    const inp = document.querySelector(`[data-text="${k}"]`);
+    if (inp) inp.focus();
+  }
+
+  function removeOption(k) {
+    if (editState.options.length <= 2) return;
+    const idx = editState.options.findIndex(o => o.k === k);
+    if (idx < 0) return;
+
+    const oldKeys = editState.options.map(o => o.k);
+    const kept = [...editState.answers]
+      .map(a => oldKeys.indexOf(a))
+      .filter(i => i > -1 && i !== idx)
+      .map(i => (i > idx ? i - 1 : i));       /* 删除后索引左移 */
+
+    editState.options.splice(idx, 1);
+    rekey();
+    editState.answers = new Set(kept.map(i => LETTERS[i]).filter(Boolean));
+    renderEditOpts();
+  }
+
+  function saveEdit() {
+    const stem = $('#edit-stem').value.trim();
+    const analysis = $('#edit-analysis').value.trim();
+    const err = $('#edit-err');
+    const problems = [];
+
+    if (!stem) problems.push('题干不能为空');
+    const blankOpt = editState.options.find(o => !o.t.trim());
+    if (blankOpt) problems.push(`选项 ${blankOpt.k} 的内容为空`);
+    if (!editState.answers.size) problems.push('至少要选一个正确答案');
+    if (editState.type === 'single' && editState.answers.size > 1) problems.push('单选题只能有一个答案');
+
+    if (problems.length) {
+      err.innerHTML = problems.map(p => '· ' + esc(p)).join('<br>');
+      err.hidden = false;
+      return;
+    }
+
+    const answer = editState.options.map(o => o.k).filter(k => editState.answers.has(k));
+
+    PB.updateQuestion(editState.id, {
+      type: editState.type,
+      stem,
+      analysis,
+      options: editState.options.map(o => ({ k: o.k, t: o.t.trim() })),
+      answer
+    });
+
+    PBUI.closeModal($('#modal-edit'));
+    PBUI.toast('已保存修改');
+
+    apply();
+    const current = state.activeId && PB.byId(state.activeId);
+    if (current && filtered.some(q => q.id === current.id)) renderDetail(current);
+  }
+
+  function bindEdit() {
+    $('#edit-types').querySelectorAll('[data-etype]').forEach(b =>
+      b.addEventListener('click', () => setType(b.dataset.etype)));
+    $('#edit-add-opt').addEventListener('click', addOption);
+    $('#edit-save').addEventListener('click', saveEdit);
   }
 
   /* —————————— 导入 —————————— */
@@ -425,6 +705,8 @@
     initFilters();
     apply();
     bindBulk();
+    bindPager();
+    bindEdit();
     bindImport();
   });
 })();
