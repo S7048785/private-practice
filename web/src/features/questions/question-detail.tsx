@@ -18,6 +18,78 @@ export function answerText(question: Question): string {
   return question.answer.map((value) => String(value)).join(" · ");
 }
 
+/** 详情卡内容：题干、选项（判断题合成 正确/错误）、答案与解析。右侧详情卡与「查看所选」弹窗共用 */
+export function QuestionCardContent({ question }: { question: Question }) {
+  // 判断题服务端不存 options，展示时合成 正确/错误 两行
+  const options =
+    question.type === "judge"
+      ? [
+          { key: "T", text: "正确" },
+          { key: "F", text: "错误" },
+        ]
+      : question.options;
+
+  return (
+    <>
+      {/* 原型 .detail-stem：衬线字、1.7 行高 */}
+      <p className="font-heading text-[17px]/relaxed tracking-[.02em] text-foreground">
+        {question.stem}
+      </p>
+
+      {options.length > 0 ? (
+        <div className="mt-4 flex flex-col gap-2">
+          {options.map((option) => {
+            const isAnswer =
+              question.type === "judge"
+                ? question.answer[0] === (option.key === "T")
+                : question.answer.includes(option.key);
+            return (
+              // 原型 .detail-opt：22px 圆形字母键，正确项绿底
+              <div
+                key={option.key}
+                className={`grid grid-cols-[22px_minmax(0,1fr)] gap-2.5 text-sm/relaxed ${
+                  isAnswer ? "text-foreground" : "text-foreground-soft"
+                }`}
+              >
+                <span
+                  className={`grid size-5.5 place-items-center rounded-full border font-mono text-xs ${
+                    isAnswer
+                      ? "border-success bg-success text-card dark:text-background"
+                      : "border-border text-muted-foreground"
+                  }`}
+                >
+                  {option.key}
+                </span>
+                <span>{option.text}</span>
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
+
+      <div className="mt-5 border-t border-dashed border-border pt-4">
+        <h4 className="mb-2 font-mono text-[11px] tracking-[.16em] text-muted-foreground uppercase">
+          {question.type === "blank" ? "参考答案" : "正确答案"}
+        </h4>
+        <p className="font-mono text-[17px] tracking-[.16em] text-success">
+          {answerText(question) || "—"}
+        </p>
+      </div>
+
+      {question.analysis ? (
+        <div className="mt-5 border-t border-dashed border-border pt-4">
+          <h4 className="mb-2 font-mono text-[11px] tracking-[.16em] text-muted-foreground uppercase">
+            解析
+          </h4>
+          <p className="text-sm/relaxed text-foreground-soft">
+            {question.analysis}
+          </p>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
 /** 详情卡（原型 .detail）：题干、选项（判断题合成 正确/错误）、答案与解析 */
 export function QuestionDetail({
   question,
@@ -34,15 +106,6 @@ export function QuestionDetail({
       </aside>
     );
   }
-
-  // 判断题服务端不存 options，展示时合成 正确/错误 两行
-  const options =
-    question.type === "judge"
-      ? [
-          { key: "T", text: "正确" },
-          { key: "F", text: "错误" },
-        ]
-      : question.options;
 
   return (
     <aside
@@ -78,61 +141,7 @@ export function QuestionDetail({
 
       {/* 原型 .detail-body：max-height 限高 + 内部滚动 */}
       <div className="max-h-[calc(100dvh-260px)] overflow-y-auto px-4 py-3">
-        {/* 原型 .detail-stem：衬线字、1.7 行高 */}
-        <p className="font-heading text-[17px]/relaxed tracking-[.02em] text-foreground">
-          {question.stem}
-        </p>
-
-        {options.length > 0 ? (
-          <div className="mt-4 flex flex-col gap-2">
-            {options.map((option) => {
-              const isAnswer =
-                question.type === "judge"
-                  ? question.answer[0] === (option.key === "T")
-                  : question.answer.includes(option.key);
-              return (
-                // 原型 .detail-opt：22px 圆形字母键，正确项绿底
-                <div
-                  key={option.key}
-                  className={`grid grid-cols-[22px_minmax(0,1fr)] gap-2.5 text-sm/relaxed ${
-                    isAnswer ? "text-foreground" : "text-foreground-soft"
-                  }`}
-                >
-                  <span
-                    className={`grid size-5.5 place-items-center rounded-full border font-mono text-xs ${
-                      isAnswer
-                        ? "border-success bg-success text-card dark:text-background"
-                        : "border-border text-muted-foreground"
-                    }`}
-                  >
-                    {option.key}
-                  </span>
-                  <span>{option.text}</span>
-                </div>
-              );
-            })}
-          </div>
-        ) : null}
-
-        <div className="mt-5 border-t border-dashed border-border pt-4">
-          <h4 className="mb-2 font-mono text-[11px] tracking-[.16em] text-muted-foreground uppercase">
-            {question.type === "blank" ? "参考答案" : "正确答案"}
-          </h4>
-          <p className="font-mono text-[17px] tracking-[.16em] text-success">
-            {answerText(question) || "—"}
-          </p>
-        </div>
-
-        {question.analysis ? (
-          <div className="mt-5 border-t border-dashed border-border pt-4">
-            <h4 className="mb-2 font-mono text-[11px] tracking-[.16em] text-muted-foreground uppercase">
-              解析
-            </h4>
-            <p className="text-sm/relaxed text-foreground-soft">
-              {question.analysis}
-            </p>
-          </div>
-        ) : null}
+        <QuestionCardContent question={question} />
       </div>
     </aside>
   );

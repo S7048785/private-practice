@@ -243,13 +243,6 @@ function QuestionsPage() {
     }
   };
 
-  const jumpTo = (id: string) => {
-    setActiveId(id);
-    document
-      .getElementById(`qrow-${id}`)
-      ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  };
-
   const selectAll = () => {
     setPicked((prev) => {
       const next = new Set(prev);
@@ -477,7 +470,7 @@ function QuestionsPage() {
         open={selectedOpen}
         onOpenChange={setSelectedOpen}
         questions={cachedPicked}
-        onJump={jumpTo}
+        bankNames={bankNames}
         onPractice={() => void handlePractice(pickedIds)}
       />
 
