@@ -253,8 +253,15 @@ body {
   height: 10px;
 }
 
+/* 轨道全透明：不画滚动条背景，只留滑块本身 */
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
 *::-webkit-scrollbar-thumb {
   background-color: var(--border-strong);
-  border: 3px solid var(--background);
+  /* 透明实边撑出 10px 命中区，视觉只剩中间 4px 圆角条 */
+  border: 3px solid transparent;
   border-radius: 999px;
+  background-clip: padding-box;
 }
