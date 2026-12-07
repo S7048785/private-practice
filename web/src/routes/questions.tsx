@@ -138,6 +138,9 @@ function QuestionsPage() {
   const cacheRef = useRef(new Map<string, Question>());
   for (const question of items) cacheRef.current.set(question.id, question);
 
+  // lg+ 布局里列表的内滚容器，翻页后拨回顶部用
+  const listScrollRef = useRef<HTMLDivElement>(null);
+
   // —— 勾选（跨页保留；Set 的插入顺序即勾选顺序）——
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const pickedIds = [...picked].filter((id) => cacheRef.current.has(id));
@@ -326,9 +329,11 @@ function QuestionsPage() {
   };
 
   return (
-    <>
+    // lg+ 锁定为整屏纵向布局：页面（main）不滚动，只有左列表与右侧详情各自内滚；
+    // 窄屏保持文档流滚动
+    <div className="lg:flex lg:h-dvh lg:flex-col lg:overflow-hidden">
       {/* 顶栏（原型 .topbar）：品牌 + 面包屑 + 主题切换 + 导入入口 */}
-      <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-md lg:flex-none">
         <div className="mx-auto flex min-h-13.5 w-full max-w-310 flex-wrap items-center gap-3 px-5 py-1.5 sm:px-8">
           <Link
             to="/"
@@ -393,34 +398,46 @@ function QuestionsPage() {
         onClearPicked={() => setPicked(new Set())}
       />
 
-      {/* main不可滚动 */}
-      <main className="mx-auto grid w-full max-w-310 items-start gap-8 px-5 pt-4 pb-28 sm:px-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(320px,1fr)]">
-        {/* TODO: 这个组件内部独立滚动 */}
-        <section aria-label="题目列表">
+      {/* lg+：main 不滚动，锁定在视口剩余高度内；pb-28 给底部吸底操作条让位 */}
+      <main className="mx-auto grid w-full max-w-310 items-start gap-8 px-5 pt-4 pb-28 sm:px-8 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1.45fr)_minmax(320px,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:items-stretch lg:overflow-hidden">
+        {/* 题目列表：lg+ 列内部独立滚动，分页器钉在本列底部、始终可见 */}
+        <section
+          aria-label="题目列表"
+          className="lg:flex lg:min-h-0 lg:flex-col"
+        >
           {items.length ? (
             <>
-              <QuestionList
-                items={items}
-                startIndex={(pageData.page - 1) * pageData.size}
-                bankNames={bankNames}
-                picked={picked}
-                activeId={activeId}
-                onTogglePick={togglePick}
-                onToggleStar={toggleStar}
-                onSelect={setActiveId}
-              />
-              {/* 分页器需要固定在底部视口内可见 */}
-              <ListFoot
-                page={pageData.page}
-                size={pageData.size}
-                total={pageData.total}
-                totalPages={pageData.totalPages}
-                onPageChange={(page) => {
-                  updateSearch({ page }, true);
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-                onSizeChange={(size) => updateSearch({ size })}
-              />
+              <div
+                ref={listScrollRef}
+                data-scroll-top-on-navigate
+                className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto"
+              >
+                <QuestionList
+                  items={items}
+                  startIndex={(pageData.page - 1) * pageData.size}
+                  bankNames={bankNames}
+                  picked={picked}
+                  activeId={activeId}
+                  onTogglePick={togglePick}
+                  onToggleStar={toggleStar}
+                  onSelect={setActiveId}
+                />
+              </div>
+              <div className="lg:flex-none">
+                <ListFoot
+                  page={pageData.page}
+                  size={pageData.size}
+                  total={pageData.total}
+                  totalPages={pageData.totalPages}
+                  onPageChange={(page) => {
+                    updateSearch({ page }, true);
+                    // lg+ 页面本身不滚，把列表内滚区拨回顶部；窄屏滚页面
+                    listScrollRef.current?.scrollTo({ top: 0 });
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  onSizeChange={(size) => updateSearch({ size })}
+                />
+              </div>
             </>
           ) : (
             <EmptyState
@@ -430,17 +447,19 @@ function QuestionsPage() {
           )}
         </section>
 
-        <QuestionDetail
-          question={activeQuestion}
-          bankName={
-            activeQuestion ? bankNames.get(activeQuestion.bankId) : undefined
-          }
-          onToggleStar={toggleStar}
-          onEdit={(question) => {
-            setActiveId(question.id);
-            setEditOpen(true);
-          }}
-        />
+        <div className="lg:min-h-0 lg:overflow-y-auto">
+          <QuestionDetail
+            question={activeQuestion}
+            bankName={
+              activeQuestion ? bankNames.get(activeQuestion.bankId) : undefined
+            }
+            onToggleStar={toggleStar}
+            onEdit={(question) => {
+              setActiveId(question.id);
+              setEditOpen(true);
+            }}
+          />
+        </div>
       </main>
 
       <ActionBar
@@ -486,7 +505,7 @@ function QuestionsPage() {
           void router.invalidate();
         }}
       />
-    </>
+    </div>
   );
 }
 

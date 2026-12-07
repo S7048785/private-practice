@@ -4,14 +4,13 @@ import type { Bank, SheetSummary } from "../../api/client";
 import { TYPE_LABEL, type QuestionType } from "../../lib/format";
 import {
   Select,
-  SelectContent,
   SelectItem,
   SelectPopup,
   SelectTrigger,
   SelectValue,
 } from "../../components/ui/select";
 import { Button } from "../../components/ui/button";
-import { chipXsClass, fieldLabelClass, quietSmClass } from "./shared";
+import { chipXsClass, quietSmClass } from "./shared";
 
 type SelectEntry = { value: string; label: string };
 
@@ -118,7 +117,7 @@ export function FilterBar(props: FilterBarProps) {
   }, []);
 
   return (
-    <div className="sticky top-13.5 z-30 border-b border-border bg-background/92 backdrop-blur-[10px]">
+    <div className="sticky top-13.5 z-30 border-b border-border bg-background/92 backdrop-blur-[10px] lg:static lg:flex-none">
       <div className="mx-auto w-full max-w-310 px-5 pt-4 pb-3 sm:px-8">
         <div className="grid grid-cols-1 gap-3 min-[900px]:grid-cols-2 min-[1200px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.6fr)]">
           <FilterSelect
