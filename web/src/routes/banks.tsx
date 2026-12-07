@@ -11,6 +11,7 @@ import { BankCreateDialog } from '../features/library/bank-create-dialog'
 import { BankList } from '../features/library/bank-list'
 import { LibraryHeader } from '../features/library/library-header'
 import { solidSmClass } from '../features/library/shared'
+import { usePageTitle } from '../lib/use-page-title'
 
 /** 题库管理：新建、查看（跳题库页带 bank 参数）、删除（有题时禁止） */
 export const Route = createFileRoute('/banks')({
@@ -21,6 +22,7 @@ export const Route = createFileRoute('/banks')({
 })
 
 function BanksPage() {
+  usePageTitle('题库管理')
   const { banks } = Route.useLoaderData()
   const router = useRouter()
 

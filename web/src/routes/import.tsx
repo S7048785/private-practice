@@ -19,6 +19,7 @@ import {
   toImportItems,
   type PendingQuestion,
 } from "../features/import/parse";
+import { usePageTitle } from "../lib/use-page-title";
 
 /**
  * 导入页（原型 import.html 的复刻）：
@@ -65,6 +66,7 @@ const impTabClass = (active: boolean) =>
   }`;
 
 function ImportPage() {
+  usePageTitle("导入试题");
   const { banks } = Route.useLoaderData();
   const search = Route.useSearch();
   const router = useRouter();

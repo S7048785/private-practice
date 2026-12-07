@@ -6,7 +6,6 @@
 
 个人题库练习工具「练习簿」：导入题目、按题库/题表/题型筛选、组卷刷题、交卷判分与历史回看。单用户、无登录、无鉴权，数据落在本机一个 SQLite 文件。
 
-仓库不是 monorepo：根目录没有 `package.json` / workspaces，只有三个并列目录，各自独立安装依赖。
 - `server/`：唯一可运行的后端服务，分层单体（route → service → drizzle），同时对外提供 REST API 与 Scalar 文档页。
 - `design/`：零依赖、零构建的静态 HTML/CSS/JS 交互原型，用 localStorage 模拟后端，**尚未与 server 联调**。
 - `web/`：正式前端 SPA，工作台、题库页、导入页、答题页、练习回看、题库/题表管理共七个页面全部接真实 API。
@@ -42,8 +41,6 @@ bun test -t "翻页"                          # 跨文件按名称过滤
 
 **没有 lint / format 命令。** 仓库未安装 ESLint / Biome / Prettier，不要凭空执行 `bun run lint`。改代码时对齐周边风格（见 [docs/code-style.md](docs/code-style.md)）。
 
-**没有构建步骤。** Bun 直接执行 TypeScript，`package.json` 无 `build` 脚本；不要新增打包配置。
-
 环境变量只有两个（无 dotenv，不读取 `.env`）：`PORT`（默认 9901）、`DB_FILE`（默认 `./data/app.db`，测试用 `:memory:`）。
 
 ### 2.2 前端（`web/`）
@@ -55,7 +52,7 @@ bun run dev          # 开发服务器 http://localhost:9902，/api 代理到 lo
 bun run build        # 生产构建，产物在 web/dist（gitignored）
 bun run preview      # 预览构建产物
 bun run typecheck    # tsc --noEmit
-bun run test         # vitest run（当前 2 文件 / 11 条）
+bun run test         # vitest run（当前 3 文件 / 14 条）
 bun run test:watch   # vitest 监听
 bun run api:gen      # 重新生成请求代码：server 导出 openapi.json → hey-api 生成 src/api/generated
 ```
@@ -67,8 +64,6 @@ server/src/openapi.ts  ──bun run openapi:dump──▶  server/openapi.json 
 ```
 
 `web` 里的 `bun run api:gen` 已经把这两步串起来（内部先 `bun --cwd=../server run openapi:dump`），所以改完 `openapi.ts` 只需要在 `web/` 跑一次 `bun run api:gen`。**不要**让生成器去连 `http://localhost:9901/openapi.json`：生成结果不该依赖后端进程是否在跑。
-
-**没有 lint / format 脚本**（未装 ESLint / Biome / Prettier，别凭空执行 `bun run lint`）。前端单元测试用 vitest：`bun run test` / `bun run test:watch`，测试文件放被测模块旁边、命名 `*.test.ts(x)`。
 
 前端的最小验证组合：`bun run typecheck` → `bun run test` → `bun run build`。新加路由后必须跑一次 `dev` 或 `build`，否则 `routeTree.gen.ts` 不会更新、类型里也看不到新路由。
 
@@ -123,8 +118,6 @@ web/
 ├── public/noise.png        # 全局纸面噪声（styles.css 里用 /noise.png 引用）
 └── dist/                   # 构建产物（gitignored）
 ```
-
-`server/` 侧配套多了两样：`openapi.json`（`openapi:dump` 导出的契约快照，入库，前端生成器读它）和 `scripts/dump-openapi.ts`。
 
 ## 4. 详细规范（docs/）
 

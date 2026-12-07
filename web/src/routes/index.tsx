@@ -14,6 +14,7 @@ import { RecentPracticesSection } from "../features/home/recent-practices-sectio
 import { RecentQuestionsSection } from "../features/home/recent-questions-section";
 import { SheetsSection } from "../features/home/sheets-section";
 import { StarredSection } from "../features/home/starred-section";
+import { usePageTitle } from "../lib/use-page-title";
 
 export const Route = createFileRoute("/")({
   // 首页五区来自一次并发请求：顶栏计数、题库、最近加入、最近练习、收藏
@@ -38,6 +39,7 @@ export const Route = createFileRoute("/")({
 });
 
 function HomePage() {
+  usePageTitle("工作台");
   const { stats, banks, sheets, starred } = Route.useLoaderData();
   const bankNames = new Map(banks.map((bank) => [bank.id, bank.name]));
   const { counts, recentQuestions, recentPractices } = stats;

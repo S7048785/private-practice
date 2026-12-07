@@ -3,6 +3,7 @@ import { getApiPracticesByPublicId } from '../api/client'
 import { unwrap } from '../api/helpers'
 import { Button } from '../components/ui/button'
 import { ReviewRunner } from '../features/practice/review-runner'
+import { usePageTitle } from '../lib/use-page-title'
 
 /**
  * 练习回看：用 publicId 取交卷时落库的记录与明细快照。
@@ -21,6 +22,7 @@ export const Route = createFileRoute('/practices/$publicId')({
 
 function PracticeReviewPage() {
   const { record } = Route.useLoaderData()
+  usePageTitle(record.name ?? '练习回看')
   return <ReviewRunner record={record} />
 }
 

@@ -2,6 +2,7 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 import { Button } from '../components/ui/button'
 import { PracticeRunner } from '../features/practice/practice-runner'
 import { loadPracticeSession } from '../lib/practice-session'
+import { usePageTitle } from '../lib/use-page-title'
 
 /**
  * 答题页：组卷结果不落库，只能从 sessionStorage 里取（抽题弹窗 / 题库页
@@ -14,6 +15,7 @@ export const Route = createFileRoute('/practice')({
 
 function PracticePage() {
   const session = Route.useLoaderData()
+  usePageTitle(session?.name ?? '答题')
 
   if (!session) return <NoSession />
 

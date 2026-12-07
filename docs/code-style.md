@@ -65,7 +65,7 @@
 ## web/ 测试（vitest）
 
 - `vitest.config.ts`（jsdom + globals + `@testing-library/react`），setup 在 `src/test/setup.ts`。
-- 命令：`bun run test`（单次）/ `bun run test:watch`（监听）；当前 2 文件 / 11 条（format / color-scheme-switcher）。
+- 命令：`bun run test`（单次）/ `bun run test:watch`（监听）；当前 3 文件 / 14 条（format / use-page-title / color-scheme-switcher）。
 - 测试文件命名 `*.test.ts(x)`，放被测模块旁边。纯逻辑（`lib/`）优先写单测，组件用 `@testing-library/react` + `@testing-library/user-event`。
 - 测主题相关组件时，`beforeEach` 里清 `localStorage` 和 `.dark` 类；jsdom 缺 `matchMedia`，已在 setup 里补桩。
 

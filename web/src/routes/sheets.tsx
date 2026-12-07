@@ -10,6 +10,7 @@ import { toastManager } from '../components/ui/toast'
 import { LibraryHeader } from '../features/library/library-header'
 import { SheetList } from '../features/library/sheet-list'
 import { solidSmClass } from '../features/library/shared'
+import { usePageTitle } from '../lib/use-page-title'
 
 /** 题表管理：查看（跳题库页带 sheet 参数）、删除；新建题表要走题库页勾选 */
 export const Route = createFileRoute('/sheets')({
@@ -20,6 +21,7 @@ export const Route = createFileRoute('/sheets')({
 })
 
 function SheetsPage() {
+  usePageTitle('题表管理')
   const { sheets } = Route.useLoaderData()
   const router = useRouter()
 

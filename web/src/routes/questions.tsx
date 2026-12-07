@@ -19,6 +19,7 @@ import { ColorSchemeSwitcher } from "../components/color-scheme-switcher";
 import { EmptyState } from "../components/empty-state";
 import { toastManager } from "../components/ui/toast";
 import { startPracticeSession } from "../lib/practice-session";
+import { usePageTitle } from "../lib/use-page-title";
 import { ActionBar } from "../features/questions/action-bar";
 import { AddSheetDialog } from "../features/questions/add-sheet-dialog";
 import { EditQuestionDialog } from "../features/questions/edit-question-dialog";
@@ -138,6 +139,7 @@ export const Route = createFileRoute("/questions")({
 });
 
 function QuestionsPage() {
+  usePageTitle("题库");
   const { pageData, banks, sheets, starredCount, focused } =
     Route.useLoaderData();
   const search = Route.useSearch();
