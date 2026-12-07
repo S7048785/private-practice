@@ -1,4 +1,4 @@
-import { asc, count, eq, inArray } from 'drizzle-orm'
+import { asc, count, desc, eq, inArray } from 'drizzle-orm'
 import { db } from '../db/client'
 import { question, questionSheet, questionSheetItem } from '../db/schema'
 import { notFound, unprocessable } from '../lib/http-error'
@@ -27,7 +27,7 @@ export function listSheets(): SheetSummary[] {
     .from(questionSheet)
     .leftJoin(questionSheetItem, eq(questionSheetItem.sheetId, questionSheet.id))
     .groupBy(questionSheet.id)
-    .orderBy(asc(questionSheet.createdAt))
+    .orderBy(desc(questionSheet.createdAt))
     .all()
 }
 

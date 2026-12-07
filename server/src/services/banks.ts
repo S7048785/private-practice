@@ -1,4 +1,4 @@
-import { asc, count, eq, inArray, sql } from 'drizzle-orm'
+import { count, desc, eq, inArray, sql } from 'drizzle-orm'
 import { db, type Tx } from '../db/client'
 import { question, questionBank } from '../db/schema'
 import { conflict, notFound } from '../lib/http-error'
@@ -37,7 +37,7 @@ export function syncBankCounts(tx: Tx, bankIds: Iterable<string>) {
 }
 
 export function listBanks(): BankDto[] {
-  const rows = db.select().from(questionBank).orderBy(asc(questionBank.createdAt)).all()
+  const rows = db.select().from(questionBank).orderBy(desc(questionBank.createdAt)).all()
 
   const grouped = db
     .select({ bankId: question.bankId, type: question.type, n: count() })
