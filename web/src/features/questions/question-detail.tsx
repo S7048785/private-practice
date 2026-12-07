@@ -32,7 +32,7 @@ export function QuestionCardContent({ question }: { question: Question }) {
   return (
     <>
       {/* 原型 .detail-stem：衬线字、1.7 行高 */}
-      <p className="font-heading text-[17px]/relaxed tracking-[.02em] text-foreground">
+      <p className="font-heading text-base/relaxed tracking-[.02em] text-foreground">
         {question.stem}
       </p>
 
@@ -81,7 +81,7 @@ export function QuestionCardContent({ question }: { question: Question }) {
           <h4 className="mb-2 font-mono text-[11px] tracking-[.16em] text-muted-foreground uppercase">
             解析
           </h4>
-          <p className="text-sm/relaxed text-foreground-soft">
+          <p className="text-xs/relaxed text-foreground-soft">
             {question.analysis}
           </p>
         </div>

@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
-import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
+import { useEffect, useRef, useState } from "react";
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '../../components/ui/select';
+} from "../../components/ui/select";
 
 export interface ListFootProps {
   page: number;
@@ -17,7 +17,7 @@ export interface ListFootProps {
   onSizeChange: (size: number) => void;
 }
 
-const SIZE_ITEMS = ['10', '20', '50'].map((value) => ({ value, label: value }));
+const SIZE_ITEMS = ["10", "20", "50"].map((value) => ({ value, label: value }));
 
 /** 列表底部（原型 .list-foot）：范围信息 + 每页条数 + 页码跳转 */
 export function ListFoot({
@@ -42,7 +42,7 @@ export function ListFoot({
   }, [page]);
 
   const commit = () => {
-    const parsed = Number.parseInt(pageDraft.replace(/\D/g, ''), 10);
+    const parsed = Number.parseInt(pageDraft.replace(/\D/g, ""), 10);
     if (!parsed) {
       setPageDraft(String(page));
       return;
@@ -75,7 +75,10 @@ export function ListFoot({
           </SelectTrigger>
           <SelectContent align="end">
             {SIZE_ITEMS.map((item) => (
-              <SelectItem key={item.value} value={item.value}>
+              <SelectItem
+                key={item.value}
+                value={item.value}
+              >
                 {item.label}
               </SelectItem>
             ))}
@@ -84,7 +87,10 @@ export function ListFoot({
         条
       </label>
 
-      <nav aria-label="题目分页" className="flex items-center gap-1.5">
+      <nav
+        aria-label="题目分页"
+        className="flex items-center gap-1.5"
+      >
         <button
           type="button"
           aria-label="上一页"
@@ -104,13 +110,13 @@ export function ListFoot({
           onChange={(event) => setPageDraft(event.target.value)}
           onBlur={commit}
           onKeyDown={(event) => {
-            if (event.key === 'Enter') {
+            if (event.key === "Enter") {
               event.preventDefault();
               commit();
               inputRef.current?.blur();
             }
           }}
-          className="h-8 w-[52px] rounded-lg border border-border bg-card px-1 text-center font-mono text-[13px] text-foreground tabular-nums outline-none transition-colors hover:border-border-strong focus:border-brand focus:ring-[3px] focus:ring-brand/10"
+          className="h-8 w-13 rounded-lg border border-border bg-card px-1 text-center font-mono text-[13px] text-foreground tabular-nums outline-none transition-colors hover:border-border-strong focus:border-brand focus:ring-[3px] focus:ring-brand/10"
         />
         <span className="font-mono text-[13px] tracking-[.08em] text-muted-foreground">
           / {totalPages}

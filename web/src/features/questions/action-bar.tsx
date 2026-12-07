@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from "react";
 import {
   Dialog,
   DialogClose,
@@ -7,10 +7,10 @@ import {
   DialogHeader,
   DialogPopup,
   DialogTitle,
-} from '../../components/ui/dialog';
-import { Button } from '../../components/ui/button';
-import { XIcon } from 'lucide-react';
-import { dangerSmClass, ghostSmClass, accentClass } from './shared';
+} from "../../components/ui/dialog";
+import { Button } from "../../components/ui/button";
+import { XIcon } from "lucide-react";
+import { dangerSmClass, ghostSmClass, accentClass } from "./shared";
 
 export interface ActionBarProps {
   pickedCount: number;
@@ -45,10 +45,10 @@ export function ActionBar({
       <div className="fixed inset-x-0 bottom-0 z-45 border-t border-border bg-background/92 backdrop-blur-xl">
         <div className="mx-auto flex min-h-16 w-full max-w-310 flex-wrap items-center gap-3 px-5 py-3 sm:px-8">
           <span className="font-mono text-[13px] text-muted-foreground">
-            已选{' '}
+            已选{" "}
             <b className="font-mono text-base font-medium text-foreground">
               {pickedCount}
-            </b>{' '}
+            </b>{" "}
             题
           </span>
           <Button
@@ -69,7 +69,7 @@ export function ActionBar({
           </Button>
           <span className="hidden font-mono text-[11px] text-faint sm:inline">
             {pickedCount === 0
-              ? '勾选后可批量练习或存入题表'
+              ? "勾选后可批量练习或存入题表"
               : `来自 ${bankCount} 个题库`}
           </span>
           <span className="ml-auto" />
@@ -93,9 +93,12 @@ export function ActionBar({
       </div>
 
       {/* 删除二次确认（原型 PBUI.confirm，danger 案） */}
-      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+      <Dialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+      >
         <DialogPopup
-          className="max-w-[440px] rounded-[12px] border-input [box-shadow:var(--pb-shadow-3)]"
+          className="max-w-110 rounded-[12px] border-input [box-shadow:var(--pb-shadow-3)]"
           showCloseButton={false}
         >
           <DialogHeader className="flex-row items-start justify-between border-b border-border pb-4">
@@ -121,7 +124,14 @@ export function ActionBar({
             </DialogClose>
           </DialogHeader>
           <DialogFooter className="bg-muted/40 sm:items-center">
-            <DialogClose render={<Button variant="outline" className="h-11 sm:h-11 px-4.5" />}>
+            <DialogClose
+              render={
+                <Button
+                  variant="outline"
+                  className="h-11 sm:h-11 px-4.5"
+                />
+              }
+            >
               取消
             </DialogClose>
             <Button

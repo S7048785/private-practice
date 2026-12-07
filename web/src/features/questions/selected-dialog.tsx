@@ -1,20 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 import {
   Dialog,
   DialogClose,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogPopup,
   DialogTitle,
-} from '../../components/ui/dialog';
-import { Button } from '../../components/ui/button';
-import { XIcon } from 'lucide-react';
-import type { Question } from '../../api/client';
-import { TYPE_LABEL } from '../../lib/format';
-import { TypeTag } from '../../components/type-tag';
-import { QuestionCardContent } from './question-detail';
-import { tagClass, TYPE_ORDER } from './shared';
+} from "../../components/ui/dialog";
+import { Button } from "../../components/ui/button";
+import { XIcon } from "lucide-react";
+import type { Question } from "../../api/client";
+import { TYPE_LABEL } from "../../lib/format";
+import { TypeTag } from "../../components/type-tag";
+import { QuestionCardContent } from "./question-detail";
+import { tagClass, TYPE_ORDER } from "./shared";
 
 export interface SelectedDialogProps {
   open: boolean;
@@ -52,22 +51,22 @@ export function SelectedDialog({
 
   const summary =
     `共 ${questions.length} 题 · ` +
-    groups.map((g) => `${TYPE_LABEL[g.type]} ${g.items.length}`).join(' / ');
+    groups.map((g) => `${TYPE_LABEL[g.type]} ${g.items.length}`).join(" / ");
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+    >
       <DialogPopup
-        className="max-w-[900px] rounded-[12px] border-input [box-shadow:var(--pb-shadow-3)]"
+        className="max-w-265 rounded-[12px] border-input [box-shadow:var(--pb-shadow-3)]"
         showCloseButton={false}
       >
-        <DialogHeader className="flex-row items-start justify-between border-b border-border pb-4">
+        <DialogHeader className="p-4 flex-row items-start justify-between border-b border-border ">
           <div className="flex flex-col gap-0.5">
             <DialogTitle className="font-heading text-lg font-semibold tracking-wide">
               已选试题
             </DialogTitle>
-            <DialogDescription className="text-sm text-muted-foreground">
-              按题型分组，点任意一行在右侧展开详情，不会关闭弹窗。
-            </DialogDescription>
           </div>
           <DialogClose
             render={
@@ -85,10 +84,13 @@ export function SelectedDialog({
 
         {/* 双栏：左分组列表（独立滚动），右详情卡（独立滚动），点题不关弹窗 */}
         <div className="flex max-h-[60dvh] overflow-hidden">
-          <div className="min-w-0 flex-1 overflow-y-auto p-6">
+          <div className="min-w-0 flex-1 overflow-y-auto px-4">
             {groups.map((group) => (
-              <section key={group.type} className="mb-1">
-                <div className="flex items-center gap-2 border-b border-border pt-2.5 pb-[7px] font-mono text-[11px] tracking-[.06em] text-muted-foreground">
+              <section
+                key={group.type}
+                className="mb-1"
+              >
+                <div className="flex items-center gap-2 border-b border-border pt-2.5 pb-1.75 font-mono text-[11px] tracking-[.06em] text-muted-foreground">
                   <span>{TYPE_LABEL[group.type]}</span>
                   <span className="text-brand tabular-nums">
                     {group.items.length}
@@ -104,7 +106,7 @@ export function SelectedDialog({
                   >
                     <span
                       title={question.stem}
-                      className="truncate text-sm text-foreground-soft aria-pressed:text-foreground"
+                      className="truncate text-xs text-foreground-soft aria-pressed:text-foreground"
                     >
                       {question.stem}
                     </span>
@@ -117,9 +119,9 @@ export function SelectedDialog({
             ))}
           </div>
 
-          <div className="w-[340px] shrink-0 overflow-y-auto border-l border-border bg-muted/30 px-4 py-4">
+          <div className="w-105 shrink-0 overflow-y-auto border-l border-border bg-muted/30">
             {active ? (
-              <article className="overflow-hidden rounded-lg border border-border bg-card [box-shadow:var(--pb-shadow-2)]">
+              <article className="overflow-hidden rounded-lg [box-shadow:var(--pb-shadow-2)]">
                 <div className="flex items-center gap-2 border-b border-border bg-muted/34 px-2 py-2">
                   <TypeTag type={active.type} />
                   <span className={tagClass}>
@@ -139,15 +141,22 @@ export function SelectedDialog({
         </div>
 
         {/* 原型 .modal-foot：摘要贴左 + 直接练习贴右 */}
-        <DialogFooter className="bg-muted/40 sm:items-center">
+        <DialogFooter className="bg-muted/40 sm:items-center py-2">
           <span className="font-mono text-[11px] text-faint sm:mr-auto">
             {summary}
           </span>
-          <DialogClose render={<Button variant="ghost" className="h-11 sm:h-11 px-4.5" />}>
+          <DialogClose
+            render={
+              <Button
+                variant="ghost"
+                className="h-8 sm:h-8 px-4.5"
+              />
+            }
+          >
             关闭
           </DialogClose>
           <Button
-            className="h-11 sm:h-11 px-4.5 bg-brand border-none text-brand-foreground hover:bg-brand-ink inset-shadow-none! shadow-none!"
+            className="h-8 sm:h-8 px-4.5 bg-brand border-none text-brand-foreground hover:bg-brand-ink inset-shadow-none! shadow-none!"
             disabled={!questions.length}
             onClick={() => {
               onOpenChange(false);
