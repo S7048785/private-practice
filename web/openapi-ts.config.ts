@@ -8,6 +8,9 @@ export default defineConfig({
     path: 'src/api/generated',
     // 没装 prettier / eslint，别让生成器去找不存在的格式化器
     postProcess: [],
+    // 默认 true 会先 rmSync 清空输出目录，WorkBuddy 的 safe-delete 拦截 rm 走
+    // 回收站且回收站操作失败，生成直接崩。关掉后原地覆盖；生成集稳定，无孤儿文件问题。
+    clean: false,
   },
   plugins: [
     // 类型 + SDK 函数 + fetch 客户端（客户端代码会一起生成到 client/ 与 core/）
