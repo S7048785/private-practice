@@ -33,18 +33,57 @@
 
 ## 本地运行
 
-需要 Bun 1.4+。两个终端分别启动：
+需要 Bun 1.4+。
+
+**Windows 最省事：双击根目录的 `start.bat`** —— 它只是薄壳，逻辑全在 `scripts/launch.js`：
+有产物就直接跑 `server/dist/index.js` 并打开浏览器，产物缺失才构建；窗口里 `Ctrl+C`（或关窗口）即停止。
+只跑产物的话**不需要 `node_modules`**，构建才需要。
+
+```bash
+bun scripts/launch.js                # 直接跑产物（等价于双击 start.bat）
+bun scripts/launch.js --build        # 强制重建前端 + 后端
+bun scripts/launch.js --port=9930    # 换端口
+bun scripts/launch.js --no-browser    # 不开浏览器
+```
+
+**生产模式：一条命令、一个端口**（后端顺带把 `server/public` 发出去，不开 vite）
+
+```bash
+bun run prod          # 构建前端 + 后端产物 → 用 dist 启动，页面与 API 都在 http://localhost:9901
+bun run build         # 只构建：前端 → server/public，后端 → server/dist/index.js
+bun run start         # 源码模式启动（TS 直接跑，改代码方便）
+bun run start:dist    # 产物模式启动（跑打包后的 server/dist/index.js）
+```
+
+页面 `/`、深链接（`/banks`、`/practices/:publicId`）与 `/api/*` 全部走同一个端口，
+刷新页面不会 404；接口文档在 `http://localhost:9901/docs`。
+
+后端打包是普通的 `bun build`，不是 exe：产物约 420KB，**依赖（hono/drizzle/zod）已内联**，
+所以部署只需要四样东西，不需要 `node_modules`、也不需要装依赖之外的东西：
+
+```
+dist/index.js     后端产物（需要 Bun 1.4+ 运行）
+public/           前端产物（vite outDir）
+drizzle/          迁移 SQL（启动时自动应用）
+data/             运行时自动创建
+```
+
+首次从零开始（没有依赖 / 没有数据）：
+
+```bash
+cd server && bun install && bun run seed     # seed 建库并灌入示例数据
+cd web && bun install
+```
+
+**开发模式：两个终端**（前端热更新 + `/api` 代理到 9901）
 
 ```bash
 # 终端 1：后端 http://localhost:9901
 cd server
-bun install
-bun run seed      # 首次运行：建库并灌入示例数据
 bun run dev
 
 # 终端 2：前端 http://localhost:9902（/api 代理到 9901）
 cd web
-bun install
 bun run dev
 ```
 

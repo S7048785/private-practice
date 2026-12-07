@@ -41,7 +41,21 @@ bun test -t "翻页"                          # 跨文件按名称过滤
 
 **没有 lint / format 命令。** 仓库未安装 ESLint / Biome / Prettier，不要凭空执行 `bun run lint`。改代码时对齐周边风格（见 [docs/code-style.md](docs/code-style.md)）。
 
-环境变量只有两个（无 dotenv，不读取 `.env`）：`PORT`（默认 9901）、`DB_FILE`（默认 `./data/app.db`，测试用 `:memory:`）。
+环境变量只有两个（无 dotenv，不读取 `.env`）：`PORT`（默认 9901）、`DB_FILE`（默认 `server/data/app.db`，按 `server/` 定位而非 cwd；测试用 `:memory:`）。
+
+**后端产物（`server/dist`）：**
+
+```bash
+cd server
+bun run build:server   # bun build src/index.ts --target=bun --outfile dist/index.js（约 420KB，依赖已内联）
+bun run start:dist     # 跑产物：bun dist/index.js
+bun run build          # = build:web + build:server
+bun run prod           # = build + start:dist
+```
+
+所有运行时路径都从 `src/paths.ts` 的 `APP_DIR` 派生（`APP_DIR = resolve(import.meta.dir, '..')`）：
+源码下本文件在 `server/src/`、产物下被内联进 `server/dist/index.js`，两者都恰好比 `server/` 低一级，
+所以 `public/`、`drizzle/`、`data/` 在两种模式下解析一致——**不要再在业务代码里写 `../../public` 这类相对层级**。
 
 ### 2.2 前端（`web/`）
 
@@ -49,13 +63,40 @@ bun test -t "翻页"                          # 跨文件按名称过滤
 cd web
 bun install          # 安装依赖（bun.lock 已入库）
 bun run dev          # 开发服务器 http://localhost:9902，/api 代理到 localhost:9901
-bun run build        # 生产构建，产物在 web/dist（gitignored）
+bun run build        # 生产构建，产物直接落到 server/public（gitignored）
 bun run preview      # 预览构建产物
 bun run typecheck    # tsc --noEmit
 bun run test         # vitest run（当前 3 文件 / 14 条）
 bun run test:watch   # vitest 监听
 bun run api:gen      # 重新生成请求代码：server 导出 openapi.json → hey-api 生成 src/api/generated
 ```
+
+**生产模式（单端口，不必开两个终端）：** 后端用 `server/src/middleware/web-static.ts` 直接把 `server/public` 发出去，
+`/` 以及所有非 `/api`、`/docs` 的 GET 都回退到 `index.html`（TanStack Router 是客户端路由，不兜底则刷新深链接 404）。
+中间件必须挂在 `app.ts` 最末尾，且用 `app.use('*')` 而不是 `app.get('*')`（后者会被 openapi 路由覆盖测试当成未文档化接口）。
+根目录 `package.json` 只做脚本转发：
+
+```bash
+bun run prod       # = 构建前端 + 后端产物 → 跑 server/dist/index.js（页面与 API 同端口 9901）
+bun run build      # 只构建：前端 → server/public，后端 → server/dist/index.js
+bun run start      # 源码模式启动（bun src/index.ts）
+bun run start:dist # 产物模式启动（bun dist/index.js）
+```
+
+`server/public` 不存在时中间件自动让位，`GET /` 退回原来的接口索引 JSON，测试与纯后端调试不受影响。
+
+**一键启动（`scripts/launch.js`，`start.bat` 只是薄壳）：** 判断产物 / 构建 / 探端口 / 轮询 `/health` / 开浏览器全在这里，
+bat 只负责 `cd` 到根目录、`chcp 65001`、调 `bun scripts\launch.js %*`（bat 内保持纯 ASCII，cmd 按 OEM 代码页读文件，中文会乱码）。
+
+```bash
+bun scripts/launch.js                # 有产物就跑 server/dist/index.js，缺产物才构建
+bun scripts/launch.js --build        # 强制重建
+bun scripts/launch.js --port=9930    # 换端口
+bun scripts/launch.js --no-browser   # 不开浏览器（NO_BROWSER=1 等效）
+```
+
+端口已被占用时：能通过 `/health` 认出是本服务 → 只开浏览器并 `exit 0`；否则报错提示换端口。
+**不要把这类判断写回 bat**（要拼 netstat/findstr/ping，错误处理写不清楚）。
 
 **契约 → 前端代码的唯一链路**（顺序固定，不要跳步）：
 
@@ -71,9 +112,13 @@ server/src/openapi.ts  ──bun run openapi:dump──▶  server/openapi.json 
 
 ```
 practice_demo/
+├── package.json                # 只做脚本转发（build / start / start:dist / prod）
+├── start.bat                   # 双击启动的薄壳：切目录 + chcp + 调 scripts/launch.js
+├── scripts/launch.js           # 一键启动逻辑：产物判断 / 构建 / 端口探测 / 等 /health / 开浏览器
 ├── server/
 │   ├── src/
 │   │   ├── index.ts            # 入口：migrateDb() → Bun.serve（PORT）
+│   │   ├── paths.ts            # APP_DIR / PUBLIC_DIR / MIGRATIONS_DIR（源码与打包产物共用）
 │   │   ├── app.ts              # Hono 装配：logger/cors、onError/notFound、路由挂载、/docs
 │   │   ├── openapi.ts          # 手写 OpenAPI 3.1 契约（必须与 routes 同步）
 │   │   ├── types.ts            # 领域共享类型：QuestionType / AnswerValue / QuestionSnapshot
@@ -82,10 +127,13 @@ practice_demo/
 │   │   ├── services/           # 业务逻辑 + Drizzle 查询 + 事务（同步函数）
 │   │   ├── lib/                # responses / http-error / validate / ids / grading
 │   │   ├── middleware/error.ts # ApiError 与 SQLite 约束错误 → 统一错误响应
+│   │   ├── middleware/web-static.ts # 生产模式：同端口发 server/public + SPA 回退
 │   │   └── db/                 # client.ts（连接、PRAGMA、迁移）、schema.ts、seed.ts
 │   ├── drizzle/                # 生成的迁移 SQL + meta（生成物，禁止手改）
 │   ├── scripts/extract-seed.ts # 一次性脚本：design/ 原型数据 → seed-data.json
 │   ├── tests/                  # bun:test，内存库（app / endpoints / openapi）
+│   ├── public/                 # 前端构建产物（vite outDir 指到这里，gitignored）
+│   ├── dist/index.js           # 后端产物（bun run build:server，gitignored）
 │   └── data/app.db             # 本地 SQLite（gitignored）
 └── design/
     ├── index.html / question.html / import.html / practice.html / summary.html
@@ -115,8 +163,8 @@ web/
 │   │   ├── practice-session.ts # 答题会话（sessionStorage pb.practice）
 │   │   └── utils.ts        # cn()
 │   └── routes/             # 文件式路由：__root 根布局，index/questions/import/practice/practices.$publicId/banks/sheets 业务页
-├── public/noise.png        # 全局纸面噪声（styles.css 里用 /noise.png 引用）
-└── dist/                   # 构建产物（gitignored）
+├── public/noise.png        # 全局纸面噪声（styles.css 里用 /noise.png 引用，会拷进 server/public）
+└── （构建产物不落在这里：vite outDir = ../server/public）
 ```
 
 ## 4. 详细规范（docs/）
