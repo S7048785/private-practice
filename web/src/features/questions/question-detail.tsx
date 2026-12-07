@@ -27,7 +27,7 @@ export function QuestionDetail({
 }: QuestionDetailProps) {
   if (!question) {
     return (
-      <aside className="sticky top-46 rounded-lg border border-border bg-card [box-shadow:var(--pb-shadow-2)]">
+      <aside className="sticky rounded-lg border border-border bg-card [box-shadow:var(--pb-shadow-2)]">
         <div className="px-6 py-24 text-center text-sm text-muted-foreground">
           从左侧点一道题，这里会显示题干、选项、答案与解析。
         </div>
@@ -47,7 +47,7 @@ export function QuestionDetail({
   return (
     <aside
       aria-live="polite"
-      className="sticky top-46 overflow-hidden rounded-lg border border-border bg-card [box-shadow:var(--pb-shadow-2)]"
+      className="sticky overflow-hidden rounded-lg border border-border bg-card [box-shadow:var(--pb-shadow-2)]"
     >
       {/* 原型 .detail-head：paper-sink 34% 叠底 */}
       <div className="flex items-center gap-2 border-b border-border bg-muted/34 px-2 py-2">

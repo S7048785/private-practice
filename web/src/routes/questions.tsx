@@ -399,7 +399,7 @@ function QuestionsPage() {
       />
 
       {/* lg+：main 不滚动，锁定在视口剩余高度内；pb-28 给底部吸底操作条让位 */}
-      <main className="mx-auto grid w-full max-w-310 items-start gap-8 px-5 pt-4 pb-28 sm:px-8 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1.45fr)_minmax(320px,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:items-stretch lg:overflow-hidden">
+      <main className="mx-auto grid w-full max-w-310 items-start gap-8 px-5 pb-20 sm:px-8 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1.45fr)_minmax(320px,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:items-stretch lg:overflow-hidden">
         {/* 题目列表：lg+ 列内部独立滚动，分页器钉在本列底部、始终可见 */}
         <section
           aria-label="题目列表"
