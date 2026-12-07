@@ -62,7 +62,8 @@ export function DialogViewport({
   return (
     <DialogPrimitive.Viewport
       className={cn(
-        "fixed inset-0 z-50 grid grid-rows-[1fr_auto_3fr] justify-items-center p-4",
+        // 垂直真居中：上下留白 1:1（coss 默认 1fr_auto_3fr 是偏上 1/4 的惯例，这里按本项目要求改居中）
+        "fixed inset-0 z-50 grid grid-rows-[1fr_auto_1fr] justify-items-center p-4",
         className,
       )}
       data-slot="dialog-viewport"
