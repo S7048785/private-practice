@@ -236,3 +236,25 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
+
+/* ==========================================================================
+   全局滚动条：逐字对齐 design/assets/css/base.css 的滚动条段（token 换名）。
+   必须用 * 选择器：Chromium 的 scrollbar-width/color 不继承，挂在 :root 管不到
+   普通滚动容器（实测列表滚区 computed 仍是 auto）。
+   口径：thin + 发丝线色滑块、透明轨道；webkit 滑块再叠 3px 纸色实边出内嵌胶囊。
+   ========================================================================== */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border: 3px solid var(--background);
+  border-radius: 999px;
+}
