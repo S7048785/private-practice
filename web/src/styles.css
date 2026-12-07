@@ -253,6 +253,13 @@ body {
   height: 10px;
 }
 
+/* 滚动条两端的箭头按钮（Windows 上会出现）：整段隐藏并归零占位 */
+*::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 /* 轨道全透明：不画滚动条背景，只留滑块本身 */
 *::-webkit-scrollbar-track {
   background: transparent;
