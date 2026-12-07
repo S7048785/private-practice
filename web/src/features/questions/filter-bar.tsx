@@ -1,24 +1,25 @@
-import { useEffect, useRef, useState } from 'react';
-import { StarIcon } from 'lucide-react';
-import type { Bank, SheetSummary } from '../../api/client';
-import { TYPE_LABEL, type QuestionType } from '../../lib/format';
+import { useEffect, useRef, useState } from "react";
+import { StarIcon } from "lucide-react";
+import type { Bank, SheetSummary } from "../../api/client";
+import { TYPE_LABEL, type QuestionType } from "../../lib/format";
 import {
   Select,
   SelectContent,
   SelectItem,
+  SelectPopup,
   SelectTrigger,
   SelectValue,
-} from '../../components/ui/select';
-import { Button } from '../../components/ui/button';
-import { chipXsClass, fieldLabelClass, quietSmClass } from './shared';
+} from "../../components/ui/select";
+import { Button } from "../../components/ui/button";
+import { chipXsClass, fieldLabelClass, quietSmClass } from "./shared";
 
 type SelectEntry = { value: string; label: string };
 
 const TYPE_ITEMS: SelectEntry[] = (
-  ['', 'single', 'multiple', 'judge', 'blank'] as const
+  ["", "single", "multiple", "judge", "blank"] as const
 ).map((value) => ({
   value,
-  label: value === '' ? '全部题型' : TYPE_LABEL[value as QuestionType],
+  label: value === "" ? "全部题型" : TYPE_LABEL[value as QuestionType],
 }));
 
 export interface FilterBarProps {
@@ -61,26 +62,30 @@ function FilterSelect({
 
   return (
     <label className="flex flex-col gap-1.5">
-      <span className={fieldLabelClass}>{label}</span>
       {/* 原型 .select：44px 高、paper-raise 底、发丝线、3px 圆角；压掉 coss 默认阴影与白边 */}
       <Select
         items={items}
         value={value}
-        onValueChange={(next) => onValueChange(typeof next === 'string' ? next : '')}
+        onValueChange={(next) =>
+          onValueChange(typeof next === "string" ? next : "")
+        }
       >
         <SelectTrigger
           aria-label={label}
-          className="min-h-11 sm:min-h-11 rounded-lg border-border bg-card text-[13px]! text-foreground shadow-none! hover:border-border-strong! hover:bg-card! data-pressed:shadow-none!"
+          className="min-h-8 sm:min-h-10 rounded-lg border-border bg-card text-[13px]! text-foreground shadow-none! hover:border-border-strong! hover:bg-card! data-pressed:shadow-none!"
         >
           <SelectValue>{current.label}</SelectValue>
         </SelectTrigger>
-        <SelectContent>
+        <SelectPopup alignItemWithTrigger={false}>
           {items.map((item) => (
-            <SelectItem key={item.value} value={item.value}>
+            <SelectItem
+              key={item.value}
+              value={item.value}
+            >
               {item.label}
             </SelectItem>
           ))}
-        </SelectContent>
+        </SelectPopup>
       </Select>
     </label>
   );
@@ -91,11 +96,11 @@ export function FilterBar(props: FilterBarProps) {
   const { keyword, onKeywordChange } = props;
 
   const bankItems: SelectEntry[] = [
-    { value: 'all', label: '全部题库' },
+    { value: "all", label: "全部题库" },
     ...props.banks.map((bank) => ({ value: bank.id, label: bank.name })),
   ];
   const sheetItems: SelectEntry[] = [
-    { value: '', label: '全部题表' },
+    { value: "", label: "全部题表" },
     ...props.sheets.map((sheet) => ({ value: sheet.id, label: sheet.name })),
   ];
 
@@ -115,7 +120,7 @@ export function FilterBar(props: FilterBarProps) {
   return (
     <div className="sticky top-13.5 z-30 border-b border-border bg-background/92 backdrop-blur-[10px]">
       <div className="mx-auto w-full max-w-310 px-5 pt-4 pb-3 sm:px-8">
-        <div className="grid grid-cols-1 items-end gap-3 min-[900px]:grid-cols-2 min-[1200px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.6fr)]">
+        <div className="grid grid-cols-1 gap-3 min-[900px]:grid-cols-2 min-[1200px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.6fr)]">
           <FilterSelect
             label="题库"
             items={bankItems}
@@ -135,7 +140,6 @@ export function FilterBar(props: FilterBarProps) {
             onValueChange={props.onTypeChange}
           />
           <label className="flex flex-col gap-1.5">
-            <span className={fieldLabelClass}>关键词</span>
             <input
               type="search"
               autoComplete="off"
@@ -150,7 +154,7 @@ export function FilterBar(props: FilterBarProps) {
                   onKeywordChange(value.trim());
                 }, 160);
               }}
-              className="min-h-11 rounded-lg border border-border bg-card px-3 text-[13px] text-foreground outline-none transition-colors placeholder:text-faint hover:border-border-strong focus:border-brand focus:ring-[3px] focus:ring-brand/10"
+              className="min-h-10 rounded-lg border border-border bg-card px-3 text-[13px] text-foreground outline-none transition-colors placeholder:text-faint hover:border-border-strong focus:border-brand focus:ring-[3px] focus:ring-brand/10"
             />
           </label>
         </div>
@@ -158,9 +162,14 @@ export function FilterBar(props: FilterBarProps) {
         {/* 原型 .filter-summary */}
         <div className="mt-3 flex flex-wrap items-center gap-4 text-[13px] text-muted-foreground">
           <span>
-            共 <b className="font-mono font-medium text-foreground">{props.total}</b>{' '}
-            题，已选{' '}
-            <b className="font-mono font-medium text-foreground">{props.pickedCount}</b>{' '}
+            共{" "}
+            <b className="font-mono font-medium text-foreground">
+              {props.total}
+            </b>{" "}
+            题，已选{" "}
+            <b className="font-mono font-medium text-foreground">
+              {props.pickedCount}
+            </b>{" "}
             题
           </span>
           <Button

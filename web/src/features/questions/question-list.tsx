@@ -1,8 +1,8 @@
-import { StarIcon } from 'lucide-react';
-import type { Question } from '../../api/client';
-import { Checkbox } from '../../components/ui/checkbox';
-import { TypeTag } from '../../components/type-tag';
-import { pad2, tagClass } from './shared';
+import { StarIcon } from "lucide-react";
+import type { Question } from "../../api/client";
+import { Checkbox } from "../../components/ui/checkbox";
+import { TypeTag } from "../../components/type-tag";
+import { pad2, tagClass } from "./shared";
 
 export interface QuestionListProps {
   items: Question[];
@@ -46,12 +46,12 @@ export function QuestionList({
             onClick={() => onSelect(question.id)}
             onKeyDown={(event) => {
               // 只有 Enter 选中行；Space 交给页面级快捷键去勾选
-              if (event.key === 'Enter') {
+              if (event.key === "Enter") {
                 event.preventDefault();
                 onSelect(question.id);
               }
             }}
-            className="grid grid-cols-[22px_46px_minmax(0,1fr)_auto] items-start gap-3 border-b border-border py-3.5 pr-3 pl-2 outline-none cursor-pointer transition-[background-color] hover:bg-card aria-selected:bg-card aria-selected:[box-shadow:inset_3px_0_var(--brand)] focus-visible:bg-card"
+            className="grid grid-cols-[22px_46px_minmax(0,1fr)_auto] items-start gap-3 border-b border-border py-3 pr-3 pl-2 outline-none cursor-pointer transition-[background-color] hover:bg-card aria-selected:bg-card aria-selected:[box-shadow:inset_3px_0_var(--brand)] focus-visible:bg-card"
           >
             {/* 勾选框：点了不触发行选中 */}
             <span
@@ -93,7 +93,7 @@ export function QuestionList({
               className="grid size-8 place-items-center rounded-sm text-faint transition-colors hover:bg-muted hover:text-brand aria-pressed:text-brand"
             >
               <StarIcon
-                className={`size-4 ${question.starred ? 'fill-current' : ''}`}
+                className={`size-4 ${question.starred ? "fill-current" : ""}`}
               />
             </button>
           </div>

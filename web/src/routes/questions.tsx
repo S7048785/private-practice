@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, createFileRoute, useRouter } from '@tanstack/react-router';
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
 import {
   deleteApiQuestions,
   getApiBanks,
@@ -11,23 +11,21 @@ import {
   putApiQuestionsByIdStar,
   type GetApiQuestionsData,
   type Question,
-} from '../api/client';
-import { unwrap } from '../api/helpers';
-import { Button } from '../components/ui/button';
-import { ColorSchemeSwitcher } from '../components/color-scheme-switcher';
-import { EmptyState } from '../components/empty-state';
-import { toastManager } from '../components/ui/toast';
-import {
-  ActionBar,
-} from '../features/questions/action-bar';
-import { AddSheetDialog } from '../features/questions/add-sheet-dialog';
-import { EditQuestionDialog } from '../features/questions/edit-question-dialog';
-import { FilterBar } from '../features/questions/filter-bar';
-import { ListFoot } from '../features/questions/list-foot';
-import { QuestionDetail } from '../features/questions/question-detail';
-import { QuestionList } from '../features/questions/question-list';
-import { SelectedDialog } from '../features/questions/selected-dialog';
-import { ghostSmClass } from '../features/questions/shared';
+} from "../api/client";
+import { unwrap } from "../api/helpers";
+import { Button } from "../components/ui/button";
+import { ColorSchemeSwitcher } from "../components/color-scheme-switcher";
+import { EmptyState } from "../components/empty-state";
+import { toastManager } from "../components/ui/toast";
+import { ActionBar } from "../features/questions/action-bar";
+import { AddSheetDialog } from "../features/questions/add-sheet-dialog";
+import { EditQuestionDialog } from "../features/questions/edit-question-dialog";
+import { FilterBar } from "../features/questions/filter-bar";
+import { ListFoot } from "../features/questions/list-foot";
+import { QuestionDetail } from "../features/questions/question-detail";
+import { QuestionList } from "../features/questions/question-list";
+import { SelectedDialog } from "../features/questions/selected-dialog";
+import { ghostSmClass } from "../features/questions/shared";
 
 /**
  * 筛选状态全放 URL search params（原型是内存 state，但服务端分页必须让
@@ -43,33 +41,39 @@ type QuestionsSearch = {
   /** 题干关键字 */
   q?: string;
   /** '1' = 仅看收藏 */
-  star?: '1';
+  star?: "1";
   /** 页码，从 1 起；缺省 = 1 */
   page?: number;
   /** 每页条数；缺省 = 10。设为可选是为了让首页的 <Link to="/questions"> 不必带 search */
   size?: number;
 };
 
-const TYPES = ['single', 'multiple', 'judge', 'blank'] as const;
+const TYPES = ["single", "multiple", "judge", "blank"] as const;
 const SIZES = [10, 20, 50] as const;
 
 function validateSearch(search: Record<string, unknown>): QuestionsSearch {
   const page = Number(search.page);
   const size = Number(search.size);
-  const type = typeof search.type === 'string' ? search.type : '';
+  const type = typeof search.type === "string" ? search.type : "";
 
   return {
-    bank: typeof search.bank === 'string' && search.bank !== 'all' ? search.bank : undefined,
-    sheet: typeof search.sheet === 'string' && search.sheet ? search.sheet : undefined,
+    bank:
+      typeof search.bank === "string" && search.bank !== "all"
+        ? search.bank
+        : undefined,
+    sheet:
+      typeof search.sheet === "string" && search.sheet
+        ? search.sheet
+        : undefined,
     type: (TYPES as readonly string[]).includes(type) ? type : undefined,
-    q: typeof search.q === 'string' && search.q ? search.q : undefined,
-    star: search.star === '1' ? ('1' as const) : undefined,
+    q: typeof search.q === "string" && search.q ? search.q : undefined,
+    star: search.star === "1" ? ("1" as const) : undefined,
     page: Number.isInteger(page) && page >= 1 ? page : undefined,
     size: (SIZES as readonly number[]).includes(size) ? size : undefined,
   };
 }
 
-export const Route = createFileRoute('/questions')({
+export const Route = createFileRoute("/questions")({
   validateSearch,
   // search params 默认不是 loader 依赖——不声明这里，筛选/翻页只会改 URL，
   // loader 不重跑、列表纹丝不动（实测踩过）
@@ -85,7 +89,7 @@ export const Route = createFileRoute('/questions')({
   // 筛选/翻页走 URL → loader 重新取数；本地 SQLite 很快，默认 1s 内不闪 pending
   loader: async ({ location }) => {
     const search = location.search as QuestionsSearch;
-    const query: GetApiQuestionsData['query'] = {
+    const query: GetApiQuestionsData["query"] = {
       page: search.page ?? 1,
       size: search.size ?? 10,
     };
@@ -126,7 +130,9 @@ function QuestionsPage() {
     () => new Map(banks.map((bank) => [bank.id, bank.name])),
     [banks],
   );
-  const crumb = search.bank ? (bankNames.get(search.bank) ?? '题目') : '全部题库';
+  const crumb = search.bank
+    ? (bankNames.get(search.bank) ?? "题目")
+    : "全部题库";
 
   // —— 题目缓存：跨页勾选后，「查看所选」与「来自 N 个题库」需要题干与题库信息 ——
   const cacheRef = useRef(new Map<string, Question>());
@@ -173,7 +179,11 @@ function QuestionsPage() {
   /** 合并 patch 写 URL；默认把页码拨回 1（筛选变化的口径） */
   const updateSearch = (patch: Partial<QuestionsSearch>, keepPage = false) => {
     void navigate({
-      search: (prev) => ({ ...prev, ...patch, ...(keepPage ? {} : { page: 1 }) }),
+      search: (prev) => ({
+        ...prev,
+        ...patch,
+        ...(keepPage ? {} : { page: 1 }),
+      }),
     });
   };
 
@@ -198,23 +208,23 @@ function QuestionsPage() {
   // Space 勾选当前题：焦点在题目行上时勾该行，否则勾右侧详情正显示的那题
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== ' ') return;
+      if (event.key !== " ") return;
       const target = event.target as HTMLElement | null;
       // 输入控件里 Space 是打字/开关自身行为，不劫持
       if (
         target &&
-        (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(target.tagName) ||
+        (["INPUT", "TEXTAREA", "SELECT", "BUTTON"].includes(target.tagName) ||
           target.isContentEditable)
       ) {
         return;
       }
       event.preventDefault();
-      const row = target?.closest?.('[data-id][aria-selected]');
-      const id = row?.getAttribute('data-id') ?? activeId;
+      const row = target?.closest?.("[data-id][aria-selected]");
+      const id = row?.getAttribute("data-id") ?? activeId;
       if (id) togglePick(id);
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, [activeId]);
 
   const toggleStar = async (id: string) => {
@@ -223,9 +233,9 @@ function QuestionsPage() {
       await router.invalidate();
     } catch (error) {
       toastManager.add({
-        title: '收藏操作失败',
+        title: "收藏操作失败",
         description: error instanceof Error ? error.message : undefined,
-        type: 'error',
+        type: "error",
       });
     }
   };
@@ -234,7 +244,7 @@ function QuestionsPage() {
     setActiveId(id);
     document
       .getElementById(`qrow-${id}`)
-      ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   };
 
   const selectAll = () => {
@@ -248,7 +258,7 @@ function QuestionsPage() {
   const handleDelete = async (ids: string[]) => {
     try {
       await deleteApiQuestions({ body: { ids } });
-      toastManager.add({ title: `已删除 ${ids.length} 题`, type: 'success' });
+      toastManager.add({ title: `已删除 ${ids.length} 题`, type: "success" });
       setPicked((prev) => {
         const next = new Set(prev);
         for (const id of ids) next.delete(id);
@@ -258,9 +268,9 @@ function QuestionsPage() {
       await router.invalidate();
     } catch (error) {
       toastManager.add({
-        title: '删除失败',
+        title: "删除失败",
         description: error instanceof Error ? error.message : undefined,
-        type: 'error',
+        type: "error",
       });
     }
   };
@@ -273,20 +283,20 @@ function QuestionsPage() {
         await postApiPracticesPrepare({
           body: {
             questionIds: ids,
-            name: search.bank ? `${crumb} · 自选` : '自选题目',
+            name: search.bank ? `${crumb} · 自选` : "自选题目",
           },
         }),
       );
       toastManager.add({
         title: `已组卷 ${prepared.total} 题`,
-        description: '答题页还没做，这次组卷结果不落库。',
-        type: 'success',
+        description: "答题页还没做，这次组卷结果不落库。",
+        type: "success",
       });
     } catch (error) {
       toastManager.add({
-        title: '组卷失败',
+        title: "组卷失败",
         description: error instanceof Error ? error.message : undefined,
-        type: 'error',
+        type: "error",
       });
     } finally {
       setPracticing(false);
@@ -300,15 +310,15 @@ function QuestionsPage() {
       unwrap(await postApiSheets({ body: { name, questionIds: pickedIds } }));
       toastManager.add({
         title: `已创建题表「${name}」，共 ${pickedIds.length} 题`,
-        type: 'success',
+        type: "success",
       });
       setSheetOpen(false);
       await router.invalidate();
     } catch (error) {
       toastManager.add({
-        title: '创建题表失败',
+        title: "创建题表失败",
         description: error instanceof Error ? error.message : undefined,
-        type: 'error',
+        type: "error",
       });
     } finally {
       setCreatingSheet(false);
@@ -320,7 +330,10 @@ function QuestionsPage() {
       {/* 顶栏（原型 .topbar）：品牌 + 面包屑 + 主题切换 + 导入入口 */}
       <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-md">
         <div className="mx-auto flex min-h-13.5 w-full max-w-310 flex-wrap items-center gap-3 px-5 py-1.5 sm:px-8">
-          <Link to="/" className="flex flex-none items-center gap-2.5">
+          <Link
+            to="/"
+            className="flex flex-none items-center gap-2.5"
+          >
             <span
               aria-hidden
               className="grid grid-cols-2 gap-0.75 border border-border-strong p-1.25 rounded-md"
@@ -334,7 +347,10 @@ function QuestionsPage() {
               练习簿
             </span>
           </Link>
-          <span aria-hidden className="hidden h-4.5 w-px bg-line sm:block" />
+          <span
+            aria-hidden
+            className="hidden h-4.5 w-px bg-line sm:block"
+          />
           <h1 className="font-heading text-sm font-semibold tracking-wide">
             {crumb}
           </h1>
@@ -354,28 +370,32 @@ function QuestionsPage() {
       <FilterBar
         banks={banks}
         sheets={sheets}
-        bank={search.bank ?? 'all'}
-        sheet={search.sheet ?? ''}
-        type={search.type ?? ''}
-        keyword={search.q ?? ''}
-        starOnly={search.star === '1'}
+        bank={search.bank ?? "all"}
+        sheet={search.sheet ?? ""}
+        type={search.type ?? ""}
+        keyword={search.q ?? ""}
+        starOnly={search.star === "1"}
         total={pageData.total}
         pickedCount={picked.size}
         starredCount={starredCount}
         hasFilters={hasFilters}
         onResetFilters={resetFilters}
-        onBankChange={(bank) => updateSearch({ bank: bank === 'all' ? undefined : bank })}
+        onBankChange={(bank) =>
+          updateSearch({ bank: bank === "all" ? undefined : bank })
+        }
         onSheetChange={(sheet) => updateSearch({ sheet: sheet || undefined })}
         onTypeChange={(type) => updateSearch({ type: type || undefined })}
         onKeywordChange={(q) => updateSearch({ q: q || undefined })}
         onStarToggle={() =>
-          updateSearch({ star: search.star === '1' ? undefined : '1' })
+          updateSearch({ star: search.star === "1" ? undefined : "1" })
         }
         onSelectAll={selectAll}
         onClearPicked={() => setPicked(new Set())}
       />
 
+      {/* main不可滚动 */}
       <main className="mx-auto grid w-full max-w-310 items-start gap-8 px-5 pt-4 pb-28 sm:px-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(320px,1fr)]">
+        {/* TODO: 这个组件内部独立滚动 */}
         <section aria-label="题目列表">
           {items.length ? (
             <>
@@ -389,6 +409,7 @@ function QuestionsPage() {
                 onToggleStar={toggleStar}
                 onSelect={setActiveId}
               />
+              {/* 分页器需要固定在底部视口内可见 */}
               <ListFoot
                 page={pageData.page}
                 size={pageData.size}
@@ -396,7 +417,7 @@ function QuestionsPage() {
                 totalPages={pageData.totalPages}
                 onPageChange={(page) => {
                   updateSearch({ page }, true);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                  window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
                 onSizeChange={(size) => updateSearch({ size })}
               />
@@ -461,7 +482,7 @@ function QuestionsPage() {
           activeQuestion ? bankNames.get(activeQuestion.bankId) : undefined
         }
         onSaved={() => {
-          toastManager.add({ title: '已保存修改', type: 'success' });
+          toastManager.add({ title: "已保存修改", type: "success" });
           void router.invalidate();
         }}
       />
