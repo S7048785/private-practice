@@ -33,6 +33,7 @@ export function RecentQuestionsSection({ questions, bankNames }: RecentQuestions
             <Link
               key={question.id}
               to="/questions"
+              search={{ bank: question.bankId, focus: question.id }}
               className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 border-b border-border py-2 transition-colors last:border-b-0 hover:bg-card/60"
             >
               {question.type ? <TypeTag type={question.type} /> : null}

@@ -45,7 +45,11 @@ export function BanksSection({ banks }: { banks: Bank[] }) {
                 </div>
               </div>
               <div className="flex gap-1.5">
-                <Button variant="ghost" className={ghostXsClass} render={<Link to="/questions" />}>
+                <Button
+                  variant="ghost"
+                  className={ghostXsClass}
+                  render={<Link to="/questions" search={{ bank: bank.id }} />}
+                >
                   管理 / 选题
                 </Button>
                 <DrawDialog bank={bank} />

@@ -29,6 +29,7 @@ export function SheetsSection({ sheets }: { sheets: SheetSummary[] }) {
             <Link
               key={sheet.id}
               to="/questions"
+              search={{ sheet: sheet.id }}
               className="grid grid-cols-[30px_minmax(0,1fr)_auto] items-center gap-2 border-b border-border py-2.5 transition-colors last:border-b-0 hover:bg-card/60"
             >
               <span className="grid h-5.5 w-7 place-items-center border border-border-strong bg-background font-mono text-[11px] tabular-nums text-foreground-soft rounded-[2px]">

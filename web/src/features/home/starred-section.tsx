@@ -23,7 +23,7 @@ export function StarredSection({ questions, total, bankNames }: StarredSectionPr
         title="我的收藏"
         count={total}
         action={
-          <Link to="/questions" className={linkClass}>
+          <Link to="/questions" search={{ star: "1" }} className={linkClass}>
             查看全部 →
           </Link>
         }
@@ -34,6 +34,7 @@ export function StarredSection({ questions, total, bankNames }: StarredSectionPr
             <Link
               key={question.id}
               to="/questions"
+              search={{ star: "1", focus: question.id }}
               className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 border-b border-border py-2 transition-colors last:border-b-0 hover:bg-card/60"
             >
               <TypeTag type={question.type} />

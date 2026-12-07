@@ -4,6 +4,7 @@ import {
   deleteApiQuestions,
   getApiBanks,
   getApiQuestions,
+  getApiQuestionsById,
   getApiSheets,
   getApiStats,
   postApiPracticesPrepare,
@@ -43,6 +44,8 @@ type QuestionsSearch = {
   q?: string;
   /** '1' = 仅看收藏 */
   star?: "1";
+  /** 深链定位：首页「最近加入试题 / 我的收藏」点某题时带过来，详情直接展开这一题 */
+  focus?: string;
   /** 页码，从 1 起；缺省 = 1 */
   page?: number;
   /** 每页条数；缺省 = 10。设为可选是为了让首页的 <Link to="/questions"> 不必带 search */
@@ -69,6 +72,7 @@ function validateSearch(search: Record<string, unknown>): QuestionsSearch {
     type: (TYPES as readonly string[]).includes(type) ? type : undefined,
     q: typeof search.q === "string" && search.q ? search.q : undefined,
     star: search.star === "1" ? ("1" as const) : undefined,
+    focus: typeof search.focus === "string" && search.focus ? search.focus : undefined,
     page: Number.isInteger(page) && page >= 1 ? page : undefined,
     size: (SIZES as readonly number[]).includes(size) ? size : undefined,
   };
@@ -86,6 +90,7 @@ export const Route = createFileRoute("/questions")({
     search.type,
     search.q,
     search.star,
+    search.focus,
   ],
   // 筛选/翻页走 URL → loader 重新取数；本地 SQLite 很快，默认 1s 内不闪 pending
   loader: async ({ location }) => {
@@ -101,11 +106,19 @@ export const Route = createFileRoute("/questions")({
     if (search.q) query.q = search.q;
 
     // 收藏计数是全局的（原型 PB.starred.all().length），stats 里现成有
-    const [pageData, banks, sheets, stats] = await Promise.all([
+    // 深链题目可能不在当前页 → 单独取一份塞进详情缓存；取不到就退回列表第一题
+    const focusedRequest = search.focus
+      ? getApiQuestionsById({ path: { id: search.focus } })
+          .then((result) => unwrap(result))
+          .catch(() => null)
+      : Promise.resolve(null);
+
+    const [pageData, banks, sheets, stats, focused] = await Promise.all([
       getApiQuestions({ query }),
       getApiBanks(),
       getApiSheets(),
       getApiStats(),
+      focusedRequest,
     ]);
 
     return {
@@ -113,6 +126,7 @@ export const Route = createFileRoute("/questions")({
       banks: unwrap(banks),
       sheets: unwrap(sheets),
       starredCount: unwrap(stats).counts.starred,
+      focused,
     };
   },
   component: QuestionsPage,
@@ -121,7 +135,7 @@ export const Route = createFileRoute("/questions")({
 });
 
 function QuestionsPage() {
-  const { pageData, banks, sheets, starredCount } = Route.useLoaderData();
+  const { pageData, banks, sheets, starredCount, focused } = Route.useLoaderData();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const router = useRouter();
@@ -138,6 +152,8 @@ function QuestionsPage() {
   // —— 题目缓存：跨页勾选后，「查看所选」与「来自 N 个题库」需要题干与题库信息 ——
   const cacheRef = useRef(new Map<string, Question>());
   for (const question of items) cacheRef.current.set(question.id, question);
+  // 深链题不在当前页时也进缓存，右侧详情仍能展示
+  if (focused) cacheRef.current.set(focused.id, focused);
 
   // lg+ 布局里列表的内滚容器，翻页后拨回顶部用
   const listScrollRef = useRef<HTMLDivElement>(null);
@@ -150,8 +166,8 @@ function QuestionsPage() {
     .filter((q): q is Question => Boolean(q));
   const bankCount = new Set(cachedPicked.map((q) => q.bankId)).size;
 
-  // —— 右侧详情选中项 ——
-  const [activeId, setActiveId] = useState<string | null>(null);
+  // —— 右侧详情选中项（深链进来先定位到 focus 题）——
+  const [activeId, setActiveId] = useState<string | null>(focused?.id ?? null);
   const prevIdsRef = useRef<Set<string>>(new Set());
   useEffect(() => {
     const ids = new Set(items.map((question) => question.id));
@@ -412,7 +428,11 @@ function QuestionsPage() {
                   activeId={activeId}
                   onTogglePick={togglePick}
                   onToggleStar={toggleStar}
-                  onSelect={setActiveId}
+                  onSelect={(id) => {
+                    setActiveId(id);
+                    // 主动选过题后清掉深链参数，刷新不再跳回首页点进来的那一题
+                    if (search.focus) updateSearch({ focus: undefined }, true);
+                  }}
                 />
               </div>
               <div className="lg:flex-none">
@@ -486,7 +506,7 @@ function QuestionsPage() {
         onOpenChange={setEditOpen}
         question={
           editOpen
-            ? (items.find((question) => question.id === activeId) ?? null)
+            ? (activeId ? (cacheRef.current.get(activeId) ?? null) : null)
             : null
         }
         bankName={
