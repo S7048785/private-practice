@@ -10,14 +10,21 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BanksRouteImport } from './routes/banks'
 import { Route as ImportRouteImport } from './routes/import'
 import { Route as PracticeRouteImport } from './routes/practice'
 import { Route as QuestionsRouteImport } from './routes/questions'
+import { Route as SheetsRouteImport } from './routes/sheets'
 import { Route as PracticesPublicIdRouteImport } from './routes/practices.$publicId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BanksRoute = BanksRouteImport.update({
+  id: '/banks',
+  path: '/banks',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ImportRoute = ImportRouteImport.update({
@@ -35,6 +42,11 @@ const QuestionsRoute = QuestionsRouteImport.update({
   path: '/questions',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SheetsRoute = SheetsRouteImport.update({
+  id: '/sheets',
+  path: '/sheets',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PracticesPublicIdRoute = PracticesPublicIdRouteImport.update({
   id: '/practices/$publicId',
   path: '/practices/$publicId',
@@ -43,46 +55,69 @@ const PracticesPublicIdRoute = PracticesPublicIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/banks': typeof BanksRoute
   '/import': typeof ImportRoute
   '/practice': typeof PracticeRoute
   '/questions': typeof QuestionsRoute
+  '/sheets': typeof SheetsRoute
   '/practices/$publicId': typeof PracticesPublicIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/banks': typeof BanksRoute
   '/import': typeof ImportRoute
   '/practice': typeof PracticeRoute
   '/questions': typeof QuestionsRoute
+  '/sheets': typeof SheetsRoute
   '/practices/$publicId': typeof PracticesPublicIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/banks': typeof BanksRoute
   '/import': typeof ImportRoute
   '/practice': typeof PracticeRoute
   '/questions': typeof QuestionsRoute
+  '/sheets': typeof SheetsRoute
   '/practices/$publicId': typeof PracticesPublicIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/import' | '/practice' | '/questions' | '/practices/$publicId'
-  fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/import' | '/practice' | '/questions' | '/practices/$publicId'
-  id:
-    | '__root__'
     | '/'
+    | '/banks'
     | '/import'
     | '/practice'
     | '/questions'
+    | '/sheets'
+    | '/practices/$publicId'
+  fileRoutesByTo: FileRoutesByTo
+  to:
+    | '/'
+    | '/banks'
+    | '/import'
+    | '/practice'
+    | '/questions'
+    | '/sheets'
+    | '/practices/$publicId'
+  id:
+    | '__root__'
+    | '/'
+    | '/banks'
+    | '/import'
+    | '/practice'
+    | '/questions'
+    | '/sheets'
     | '/practices/$publicId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BanksRoute: typeof BanksRoute
   ImportRoute: typeof ImportRoute
   PracticeRoute: typeof PracticeRoute
   QuestionsRoute: typeof QuestionsRoute
+  SheetsRoute: typeof SheetsRoute
   PracticesPublicIdRoute: typeof PracticesPublicIdRoute
 }
 
@@ -93,6 +128,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/banks': {
+      id: '/banks'
+      path: '/banks'
+      fullPath: '/banks'
+      preLoaderRoute: typeof BanksRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/import': {
@@ -116,6 +158,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QuestionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sheets': {
+      id: '/sheets'
+      path: '/sheets'
+      fullPath: '/sheets'
+      preLoaderRoute: typeof SheetsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/practices/$publicId': {
       id: '/practices/$publicId'
       path: '/practices/$publicId'
@@ -128,9 +177,11 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BanksRoute: BanksRoute,
   ImportRoute: ImportRoute,
   PracticeRoute: PracticeRoute,
   QuestionsRoute: QuestionsRoute,
+  SheetsRoute: SheetsRoute,
   PracticesPublicIdRoute: PracticesPublicIdRoute,
 }
 export const routeTree = rootRouteImport

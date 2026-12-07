@@ -7,7 +7,7 @@ import { Button } from '../../components/ui/button'
 import { toastManager } from '../../components/ui/toast'
 import { clearPracticeSession, savePracticeSession, type PracticeSession } from '../../lib/practice-session'
 import { AnswerSheet } from './answer-sheet'
-import { ConfirmDialog } from './confirm-dialog'
+import { ConfirmDialog } from '../../components/confirm-dialog'
 import { QuestionPanel } from './question-panel'
 import { ghostSmClass, optionsOf } from './shared'
 

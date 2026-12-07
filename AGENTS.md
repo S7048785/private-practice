@@ -114,7 +114,7 @@ web/
 │   ├── lib/
 │   │   ├── color-scheme.ts # 浅色/深色/跟随系统三态，写 localStorage + <html data-color-scheme>
 │   │   └── format.ts       # 题型中文名、题型分布、相对时间
-│   └── routes/             # 文件式路由：__root 根布局，index 工作台，questions/import/practice 业务页，practices.$publicId 占位
+│   └── routes/             # 文件式路由：__root 根布局，index/questions/import/practice/practices.$publicId/banks/sheets 业务页
 └── dist/                   # 构建产物（gitignored）
 ```
 
@@ -245,7 +245,7 @@ web/
 - `tag` 筛选是对 JSON 列的 `LIKE` 子串匹配，不是精确集合。
 - 题干是纯文本，不支持 Markdown/图片/公式。
 - `design/` 尚未调用真实 API；`scripts/extract-seed.ts` 依赖 `design/assets/js/data.js`，前端接后端后该脚本可删。
-- `web/` 已落地工作台（`/`）、题库页（`/questions`）、导入页（`/import`）、答题页（`/practice`）；`/practices/$publicId` 仍是占位页。组卷结果不落库：答题会话存在 `sessionStorage`（`lib/practice-session.ts`），交卷成功后才写记录并跳 `/practices/$publicId`。
+- `web/` 已落地全部页面：工作台（`/`）、题库页（`/questions`）、导入页（`/import`）、答题页（`/practice`）、练习回看（`/practices/$publicId`）、题库管理（`/banks`）、题表管理（`/sheets`）。组卷结果不落库：答题会话存在 `sessionStorage`（`lib/practice-session.ts`），交卷成功后才写记录并跳转回看页。
 - 生成的请求函数名由 URL 推导（契约没有 `operationId`），形如 `getApiQuestionsById`；这是契约缺口，不是生成器 bug。
 - 测试未覆盖：并发交卷、真实浏览器渲染 Scalar（CDN 离线会白屏）、旧库升级迁移、万题量性能。
 

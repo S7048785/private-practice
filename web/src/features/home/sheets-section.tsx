@@ -3,7 +3,7 @@ import { Button } from "../../components/ui/button";
 import type { SheetSummary } from "../../api/client";
 import { EmptyState } from "../../components/empty-state";
 import { SectionHead } from "../../components/section-head";
-import { ghostSmClass, linkClass } from "./shared";
+import { ghostSmClass, linkItemClass } from "./shared";
 
 /** 题表区块（原型 workbench 的 #set-list） */
 export function SheetsSection({ sheets }: { sheets: SheetSummary[] }) {
@@ -14,13 +14,18 @@ export function SheetsSection({ sheets }: { sheets: SheetSummary[] }) {
         title="题表"
         count={sheets.length}
         action={
-          <Link
-            to="/questions"
-            className={linkClass}
-            title="去选题页勾选题目，再点「加入题表」"
-          >
-            ＋ 新建
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link
+              to="/questions"
+              className={linkItemClass}
+              title="去选题页勾选题目，再点「加入题表」"
+            >
+              ＋ 新建
+            </Link>
+            <Link to="/sheets" className={linkItemClass}>
+              管理 →
+            </Link>
+          </div>
         }
       />
       {sheets.length ? (

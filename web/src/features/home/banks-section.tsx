@@ -5,7 +5,7 @@ import { DrawDialog } from "../../components/draw-dialog";
 import { EmptyState } from "../../components/empty-state";
 import { SectionHead } from "../../components/section-head";
 import { typeParts } from "../../lib/format";
-import { ghostSmClass, ghostXsClass, linkClass } from "./shared";
+import { ghostSmClass, ghostXsClass, linkItemClass } from "./shared";
 
 /** 题库区块（原型 workbench 的 #bank-list） */
 export function BanksSection({ banks }: { banks: Bank[] }) {
@@ -16,9 +16,14 @@ export function BanksSection({ banks }: { banks: Bank[] }) {
         title="题库"
         count={banks.length}
         action={
-          <Link to="/questions" className={linkClass}>
-            全部题目 →
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link to="/banks" className={linkItemClass}>
+              管理 →
+            </Link>
+            <Link to="/questions" className={linkItemClass}>
+              全部题目 →
+            </Link>
+          </div>
         }
       />
       {banks.length ? (

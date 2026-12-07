@@ -6,8 +6,8 @@ import {
   DialogHeader,
   DialogPopup,
   DialogTitle,
-} from '../../components/ui/dialog'
-import { Button } from '../../components/ui/button'
+} from './ui/dialog'
+import { Button } from './ui/button'
 
 type ConfirmDialogProps = {
   open: boolean
@@ -20,7 +20,7 @@ type ConfirmDialogProps = {
   onConfirm: () => void
 }
 
-/** 练习页的二次确认（原型 PBUI.confirm）：交卷 / 退出共用 */
+/** 通用二次确认（原型 PBUI.confirm）：删除题库/题表、交卷、退出练习共用 */
 export function ConfirmDialog({
   open,
   onOpenChange,
