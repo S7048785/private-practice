@@ -159,9 +159,9 @@ export function ImportAside({
       {/* —— 待导入 —— */}
       <section className="rounded-lg border border-border bg-card p-3.5 pb-4">
         <div className="flex items-center justify-between">
-          <h2 className="font-heading text-sm font-semibold tracking-wide">
+          <h2 className="font-heading text-sm font-semibold tracking-wide pb-2">
             待导入{" "}
-            <span className="ml-0.5 inline-grid size-5.5 place-items-center rounded-full bg-foreground font-mono text-[11px] text-card">
+            <span className="ml-0.5 inline-grid size-4.5 place-items-center rounded-full bg-foreground font-mono text-[11px] text-card">
               {pending.length}
             </span>
           </h2>
