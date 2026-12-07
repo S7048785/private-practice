@@ -9,11 +9,11 @@
 仓库不是 monorepo：根目录没有 `package.json` / workspaces，只有三个并列目录，各自独立安装依赖。
 - `server/`：唯一可运行的后端服务，分层单体（route → service → drizzle），同时对外提供 REST API 与 Scalar 文档页。
 - `design/`：零依赖、零构建的静态 HTML/CSS/JS 交互原型，用 localStorage 模拟后端，**尚未与 server 联调**。
-- `web/`：正式前端 SPA，目前只有骨架（根布局 + 首页占位），**业务页面尚未开发**。
+- `web/`：正式前端 SPA，工作台、题库页、导入页、答题页、练习回看、题库/题表管理共七个页面全部接真实 API。
 
 技术栈（精确版本见 `server/package.json`）：Bun 1.4.x（运行时 + `bun:sqlite` + `bun:test`）、Hono 4.13、Drizzle ORM 0.45（`drizzle-orm/bun-sqlite`）、SQLite、Zod 4.6、TypeScript 7.0（strict）、`@scalar/hono-api-reference` 0.12、OpenAPI 3.1（手写契约）。
 
-前端技术栈（精确版本见 `web/package.json`）：Vite 8（`bun --bun` 跑在 Bun 运行时上）、React 19.3、TanStack Router 1.171（文件式路由 + `@tanstack/router-plugin`）、Tailwind CSS 4.3（`@tailwindcss/vite`）、`@ui-sdk/react` + `@ui-sdk/core` 0.1.0-beta（unstyled 组件，只提供交互与 ARIA）、`@hey-api/openapi-ts` 0.99（从 `server/openapi.json` 生成类型 + SDK）、TypeScript **6.0**（strict）。
+前端技术栈（精确版本见 `web/package.json`）：Vite 8（`bun --bun` 跑在 Bun 运行时上）、React 19.3、TanStack Router 1.171（文件式路由 + `@tanstack/router-plugin`）、Tailwind CSS 4.3（`@tailwindcss/vite`）、coss ui（shadcn 注册表 + `@base-ui/react` 1.9，组件已拷进 `src/components/ui/`）、lucide-react、`@hey-api/openapi-ts` 0.99（从 `server/openapi.json` 生成类型 + SDK）、vitest 5.1 + Testing Library、TypeScript **6.0**（strict）。
 
 > `web/` 用 TS 6 而不是 server 的 TS 7：`@hey-api/openapi-ts` 依赖 TypeScript 经典 compiler API（`ts.SyntaxKind` 等），而 TS 7 是 Go 版，主入口只导出 `lib/version.cjs`，API 全搬到 `typescript/unstable/ast`，跑生成器会直接 `TypeError`。两边互不影响，别为了「统一」把 `web/` 升到 7。
 
@@ -55,6 +55,8 @@ bun run dev          # 开发服务器 http://localhost:9902，/api 代理到 lo
 bun run build        # 生产构建，产物在 web/dist（gitignored）
 bun run preview      # 预览构建产物
 bun run typecheck    # tsc --noEmit
+bun run test         # vitest run（当前 2 文件 / 11 条）
+bun run test:watch   # vitest 监听
 bun run api:gen      # 重新生成请求代码：server 导出 openapi.json → hey-api 生成 src/api/generated
 ```
 
@@ -66,9 +68,9 @@ server/src/openapi.ts  ──bun run openapi:dump──▶  server/openapi.json 
 
 `web` 里的 `bun run api:gen` 已经把这两步串起来（内部先 `bun --cwd=../server run openapi:dump`），所以改完 `openapi.ts` 只需要在 `web/` 跑一次 `bun run api:gen`。**不要**让生成器去连 `http://localhost:9901/openapi.json`：生成结果不该依赖后端进程是否在跑。
 
-**没有 lint / test / format 脚本**，前端也没有单元测试；不要凭空执行 `bun run lint` 或 `bun test`（会落到 server 的测试配置）。
+**没有 lint / format 脚本**（未装 ESLint / Biome / Prettier，别凭空执行 `bun run lint`）。前端单元测试用 vitest：`bun run test` / `bun run test:watch`，测试文件放被测模块旁边、命名 `*.test.ts(x)`。
 
-前端的最小验证组合：`bun run typecheck` → `bun run build`。新加路由后必须跑一次 `dev` 或 `build`，否则 `routeTree.gen.ts` 不会更新、类型里也看不到新路由。
+前端的最小验证组合：`bun run typecheck` → `bun run test` → `bun run build`。新加路由后必须跑一次 `dev` 或 `build`，否则 `routeTree.gen.ts` 不会更新、类型里也看不到新路由。
 
 ## 3. Directory Structure & Architecture
 
@@ -100,21 +102,25 @@ web/
 ├── index.html              # SPA 唯一 HTML 入口（挂载点 #root）
 ├── vite.config.ts          # 插件顺序 tanstackRouter → react → tailwindcss；/api 代理到 9901
 ├── openapi-ts.config.ts    # hey-api 配置：输入 ../server/openapi.json，输出 src/api/generated
-├── tsconfig.json           # strict + noUncheckedIndexedAccess，无路径别名
+├── tsconfig.json           # strict + noUncheckedIndexedAccess；@/* → src/*
 ├── src/
 │   ├── main.tsx            # createRouter + RouterProvider，全站唯一挂载点
 │   ├── routeTree.gen.ts    # 路由树（TanStack Router 插件生成，禁止手改）
 │   ├── vite-env.d.ts       # VITE_API_BASE_URL 的类型声明
-│   ├── styles.css          # ui-sdk layer → tailwind → ui-sdk web.css；--ui-* 映射成 Tailwind token
+│   ├── styles.css          # Tailwind 入口 + 纸本 token（:root/.dark）+ 字号刻度 + 滚动条 + .bg-noise
 │   ├── api/
 │   │   ├── client.ts       # API 唯一入口：配 baseUrl + 转出 SDK 与类型
 │   │   ├── helpers.ts      # unwrap()：从 { ok, data } 信封取业务数据，失败抛错
 │   │   └── generated/      # hey-api 产物（client/core/sdk.gen/types.gen），禁止手改
-│   ├── components/         # 通用件：section-head / empty-state / type-tag / draw-dialog / color-scheme-switcher / placeholder
+│   ├── components/         # 通用件（section-head / empty-state / type-tag / confirm-dialog / draw-dialog / 主题切换）+ ui/（coss 组件）
+│   ├── features/           # 按领域拆的页面组件：home / questions / import / practice / library
 │   ├── lib/
-│   │   ├── color-scheme.ts # 浅色/深色/跟随系统三态，写 localStorage + <html data-color-scheme>
-│   │   └── format.ts       # 题型中文名、题型分布、相对时间
+│   │   ├── theme.ts / use-theme.ts # .dark 类切换，localStorage pb.theme
+│   │   ├── format.ts       # 题型中文名/分布、relTime、practiceTime
+│   │   ├── practice-session.ts # 答题会话（sessionStorage pb.practice）
+│   │   └── utils.ts        # cn()
 │   └── routes/             # 文件式路由：__root 根布局，index/questions/import/practice/practices.$publicId/banks/sheets 业务页
+├── public/noise.png        # 全局纸面噪声（styles.css 里用 /noise.png 引用）
 └── dist/                   # 构建产物（gitignored）
 ```
 
@@ -134,11 +140,12 @@ web/
 - 页面 = `src/routes/` 下的一个文件，路径即 URL（`routes/practice.tsx` → `/practice`）；`createFileRoute('/practice')` 里的字符串必须与文件位置一致，否则插件生成的路由树会报错。文件名**不要**用 `__` 开头（路由插件会忽略）。
 - 数据用路由 loader 取（`loader: async () => ...` + `Route.useLoaderData()`），不要写 `useEffect` + `useState` 手动拉数据；loader 里用 `unwrap()` 把信封拆掉，失败直接抛给 `errorComponent`。
 - 只有 `__root.tsx` 放全局布局与 Provider；页面文件只写页面本身，不重复挂布局。
-- 交互与可访问性一律用 ui-sdk（`@ui-sdk/react/<component>`），不要手写 Dialog/Tabs/Select 的键盘与 ARIA 逻辑。
+- 页面组件按领域拆到 `src/features/<domain>/`（home / questions / import / practice / library），路由文件只做 loader 与页面编排；只有跨页面复用的件才放进 `components/`。
+- 交互与可访问性一律用 coss / Base UI 组件（`@/components/ui/<name>`），不要手写 Dialog/Tabs/Select 的键盘与 ARIA 逻辑。
 - 数据请求统一从 `../api/client` 导入（`import { getApiBanks } from '../api/client'`），**不要**直接 import `./api/generated/*`，也不要在组件里裸写 `fetch`；`src/api/client.ts` 是唯一配 `baseUrl` 的地方。
 - 响应是统一信封：SDK 返回 `{ data, error, request, response }`，其中 `data` 是 `{ ok: true, data: T }`，业务数据在 `data.data`；非 2xx 时 `error` 是解析好的 `{ ok: false, error: { code, message, details? } }`。写调用点时按这个形状取，别假设 SDK 会自动解包。
 - 生成函数的命名来自 URL（契约里没有 `operationId`），所以是 `getApiBanksById`、`postApiPracticesPrepare` 这种；要改名字应该在 `server/src/openapi.ts` 补 `operationId` 再重跑 `api:gen`，不要在 `web/` 里另造一层别名。
-- 用 ui-sdk 前先读 `web/node_modules/@ui-sdk/react/docs/llms.txt`（组件清单与约定），需要新建复合组件再查同目录 `core.md` 与 `rendering.md`。
+- 新增复合组件前先看 `.agents/skills/coss/` 与 `src/components/ui/` 里已有实现（`data-checked` / `data-pressed` 等状态属性，不是 aria-*）。
 
 接口速查（前缀均为 `/api`）：
 
@@ -156,7 +163,7 @@ web/
 **格式（无工具强制，靠对齐现有代码）**
 - server：2 空格缩进、单引号、**行尾不加分号**、多行结构带尾逗号。`design/assets/js/` 相反：使用分号。各自目录内保持一致。
 - 导入顺序：第三方包 → 本地相对路径；纯类型导入一律 `import type`（`verbatimModuleSyntax: true`）。
-- **无路径别名**，没有 `@/*`；全部相对路径且省略扩展名（`./lib/responses`，不写 `.ts`）。
+- server 侧**无路径别名**，全部相对路径且省略扩展名（`./lib/responses`，不写 `.ts`）；`web/` 有 `@/*` 别名，见下文。
 
 **命名**
 - 数据库：表名单数 `snake_case`（`question_bank`、`practice_answer_log`），列名 `snake_case`（`bank_id`、`question_snapshot_json`）；TS 字段用 `camelCase`，JSON 列以后缀 `Json` 命名（`optionsJson`、`answerJson`）。
@@ -193,19 +200,21 @@ web/
 - 题目列表 `page` / `size` **必填无默认值**，缺失直接 422 并指明字段；`size` 上限 100。其它列表用各自的 `limit` 语义，不要强行抽公共 schema。
 
 **web/ 代码风格**
-- 与 server 同风格：2 空格、单引号、**行尾不加分号**、多行结构带尾逗号。`verbatimModuleSyntax` 已开，纯类型导入用 `import type`。
-- 有 `@/` 路径别名（`@/*` → `src/*`），coss 组件内部写死 `@/lib/utils`，别名是硬性前提。业务代码统一用 `@/` 导入，不要混用相对路径。
-- **字号刻度在 `styles.css` 的 `@theme` 里统一改**：`text-xs` = 13px、`text-sm` = 15px、`text-base` = 16px，比 Tailwind 默认各大一档（整体观感偏小，2026-12-07 调过一次）。新增文字一律用 `text-xs / text-sm / text-base`，不要写 `text-[13px]` 这类死值，否则下次调整漏掉。
+- 缩进 2 空格；`verbatimModuleSyntax` 已开，纯类型导入用 `import type`。
+- 引号 / 分号目前两种风格并存：早期文件（home、questions、import、`__root`、`ui/`）是双引号 + 分号；`features/practice`、`features/library` 等新代码是单引号 + 无分号。**改哪个文件就跟哪个文件，不要跨文件批量格式化**（用户会手动调格式，批量改只会制造无关 diff）。
+- `@/` 路径别名存在（`@/*` → `src/*`，coss 组件内部写死 `@/lib/utils`）。业务代码沿用相对路径；`@/components/ui/*`、`@/lib/utils` 用别名。不要为了「统一」把整片相对路径改成 `@/`。
+- **字号刻度在 `styles.css` 的 `@theme` 里统一改**：`text-xs` = 13px、`text-sm` = 15px、`text-base` = 16px，比 Tailwind 默认各大一档（整体观感偏小，2026-12-07 调过一次）。新代码优先用 `text-xs / text-sm / text-base`；原型里的 11px 元信息仍用 `text-[11px]`，不要再加新的 `text-[13px]` 这类与刻度重复的死值。
 - **UI 组件来自 coss ui**（shadcn 注册表 + Base UI，`@base-ui/react`）：组件在 `src/components/ui/`，从 `@/components/ui/<name>` 导入。coss 组件用 `data-slot` 选择器和 `data-checked` / `data-pressed` 等状态属性，不是 aria-*（详见 `.agents/skills/coss/`）。
 - 样式只走 Tailwind：颜色/圆角/字体用 `styles.css` 里映射过的 token（`bg-background`、`text-foreground`、`text-muted-foreground`、`border-border`、`text-brand`、`rounded-md`…），**不要在组件里写死色值**。缺 token 就在 `@theme inline` 里加一行映射。
 - 配色是原型那套**纸本编辑风**：暖纸底（`#F4EEE2` / 深色 `#17130F`）、暖墨字、单一烧橙强调（`#C2410C`，映射为 `--brand`），标题用衬线（`font-heading`），元信息用等宽（`font-mono`）。深浅色通过 `.dark` 类切换（coss 约定），token 在 `styles.css` 的 `:root` 和 `.dark` 两处定义。
 - 注意 `text-muted` 是**面**色（`--muted` → 纸沉色），文字用 `text-muted-foreground`；最弱一档的元信息用 `text-faint`（原型 `--muted-2`）。写错会变成「浅底浅字看不见」。
 - 主题：`src/lib/theme.ts`（读写 localStorage `pb.theme`、切换 `.dark` 类）+ `src/lib/use-theme.ts`（React hook）。`index.html` 内联首屏脚本早于样式设置 `.dark`，避免闪白。切换器是 `components/color-scheme-switcher.tsx`，单个图标按钮（Sun/Moon）在 light/dark 间切换。
 - **抽题弹窗**（`components/draw-dialog.tsx`）对齐原型 `design/index-hero.html#modal-draw`：chip 是胶囊 + 选中墨底纸字（`data-checked:bg-foreground data-checked:text-background`），题量用 Slider + note，footer 的「开始练习」是烧橙（`bg-brand`）。`DialogPopup` 要 `showCloseButton={false}`，否则 header 出现重复 ✕。
+- **全局噪声层**：`routes/__root.tsx` 里放 `<div aria-hidden className="bg-noise" />`，样式在 `styles.css`（fixed、`z-index: 1`、`opacity: .02`、`pointer-events: none`），图片是 `public/noise.png`，CSS 里必须写 `/noise.png`。它低于顶栏 `z-40`、操作条 `z-45`、弹窗 `z-50`，只覆盖页面主体。
 
 **web/ 测试（vitest）**
 - `vitest.config.ts`（jsdom + globals + `@testing-library/react`），setup 在 `src/test/setup.ts`。
-- 命令：`bun run test`（单次）/ `bun run test:watch`（监听）。
+- 命令：`bun run test`（单次）/ `bun run test:watch`（监听）；当前 2 文件 / 11 条（format / color-scheme-switcher）。
 - 测试文件命名 `*.test.ts(x)`，放被测模块旁边。纯逻辑（`lib/`）优先写单测，组件用 `@testing-library/react` + `@testing-library/user-event`。
 - 测主题相关组件时，`beforeEach` 里清 `localStorage` 和 `.dark` 类；jsdom 缺 `matchMedia`，已在 setup 里补桩。
 
@@ -227,7 +236,7 @@ web/
 - 禁止手改 `web/src/routeTree.gen.ts`（TanStack Router 插件生成，`dev` / `build` 会覆盖）。
 - 禁止手改 `web/src/api/generated/**`（hey-api 产物，`bun run api:gen` 会整个覆盖）；要改生成的类型或函数签名，改 `server/src/openapi.ts` 再重跑生成。
 - 禁止让生成器直连 `http://localhost:9901/openapi.json`，也禁止手工编辑 `server/openapi.json`（它是 `openapi:dump` 的产物，改了下次导出就丢）。
-- 禁止在 `web/` 引入第二套样式体系（CSS Modules、styled-components、另一个 UI 库）：样式只走 Tailwind + ui-sdk，交互只走 ui-sdk。
+- 禁止在 `web/` 引入第二套样式体系（CSS Modules、styled-components、另一个 UI 库）：样式只走 Tailwind + coss / Base UI。
 - 禁止在 `web/` 里改 `vite.config.ts` 的插件顺序（`tanstackRouter` 必须在 `react` 之前），也不要关掉 `autoCodeSplitting`。
 
 **必须**
@@ -236,16 +245,20 @@ web/
 - 新增校验逻辑放 `schemas/`，新增判分逻辑放 `lib/grading.ts`，新增响应/错误形态放 `lib/`，保持单一入口。
 - 写测试时沿用现有模式：文件顶部先 `process.env.DB_FILE = ':memory:'`，再 `await import('../src/app')` 和 `await import('../src/db/client')`，然后 `migrateDb()`。顺序错了会连到 `data/app.db` 污染本地数据。
 - 同一测试文件内共享一个内存库，用例之间会看到彼此写入的数据 —— 新增用例要考虑顺序/唯一性，不要假设干净库。
-- 改完代码的最小验证组合：`bun test tests/<相关>.test.ts` → `bun run typecheck` → 涉及契约时跑 `bun test tests/openapi.test.ts`。
+- 改完代码的最小验证组合：server 跑 `bun test tests/<相关>.test.ts` → `bun run typecheck` → 涉及契约时跑 `bun test tests/openapi.test.ts`；web 跑 `bun run typecheck` → `bun run test` → `bun run build`。
 - 提交信息沿用现有风格：`feat:` / `fix:` / `style:` / `docs:` / `test:` / `chore:` + 中文短句（单行）。
 
 **已知边界（不要把现状当 bug 修）**
 - 无鉴权、无多用户隔离；`/api/*` 对所有来源放开 CORS，属本机单用户的设计取舍。
-- 组卷不落库，刷新即丢进度；练习记录只在交卷时写入。
+- 组卷不落库：答题会话只在 `sessionStorage`（刷新可续答，关标签页即丢），交卷时才写 record + 明细。答题页与回看页都按「单选 → 多选 → 判断 → 填空」稳定排序，题号连续 01..N。
+- 题库只有空库能删（有题时服务端 409，管理页直接禁用删除）；题表至少 1 题（`questionIds.min(1)`），所以没有创建空表的入口，「新建题表」从题库页勾选题目后走「加入题表」。
+- 回看用交卷时的题目快照；题目后来被删也能看题干 / 答案 / 解析，但 `PracticeItem.starred` 为 null，此时不能收藏、不能重刷/加题表。
+- `PracticeBrief` 不下发填空数量，`/practice` 的填空只渲染一个输入框；JSON 导入允许 1–8 空，多空题在答题页会判错（要修需给 brief 加 `blankCount`）。
+- 首页题库 / 题表由服务端 `listBanks` / `listSheets` 按 `createdAt` 降序返回；其它用到这两个接口的页面（题库页筛选、导入页下拉、管理页）同样是新在前。
 - `tag` 筛选是对 JSON 列的 `LIKE` 子串匹配，不是精确集合。
 - 题干是纯文本，不支持 Markdown/图片/公式。
 - `design/` 尚未调用真实 API；`scripts/extract-seed.ts` 依赖 `design/assets/js/data.js`，前端接后端后该脚本可删。
-- `web/` 已落地全部页面：工作台（`/`）、题库页（`/questions`）、导入页（`/import`）、答题页（`/practice`）、练习回看（`/practices/$publicId`）、题库管理（`/banks`）、题表管理（`/sheets`）。组卷结果不落库：答题会话存在 `sessionStorage`（`lib/practice-session.ts`），交卷成功后才写记录并跳转回看页。
+- `web/` 已落地全部页面：工作台（`/`）、题库页（`/questions`）、导入页（`/import`）、答题页（`/practice`）、练习回看（`/practices/$publicId`）、题库管理（`/banks`）、题表管理（`/sheets`）。
 - 生成的请求函数名由 URL 推导（契约没有 `operationId`），形如 `getApiQuestionsById`；这是契约缺口，不是生成器 bug。
 - 测试未覆盖：并发交卷、真实浏览器渲染 Scalar（CDN 离线会白屏）、旧库升级迁移、万题量性能。
 
@@ -256,5 +269,5 @@ web/
 3. 动了 API 形状吗？→ 同步 `openapi.ts`，跑 openapi 测试。
 4. 错误路径是否走 `ApiError` + `ok/fail`，状态码是否符合 400/404/409/422 的约定？
 5. `bun test`（或单文件 + `-t`）与 `bun run typecheck` 是否都过？
-6. 改的是 `web/` 吗？→ `bun run typecheck` + `bun run build`；新增路由确认 `routeTree.gen.ts` 已重新生成；样式是否只用了映射过的 token。
+6. 改的是 `web/` 吗？→ `bun run typecheck` + `bun run test` + `bun run build`；新增路由确认 `routeTree.gen.ts` 已重新生成；样式是否只用了映射过的 token。
 7. 动了 `server/src/openapi.ts` 吗？→ `bun run openapi:dump` → `web` 里 `bun run api:gen`，并确认 `generated/` 的 diff 只包含预期变更。
