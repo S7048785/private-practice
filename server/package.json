@@ -6,6 +6,11 @@
   "scripts": {
     "dev": "bun --watch src/index.ts",
     "start": "bun src/index.ts",
+    "start:dist": "bun dist/index.js",
+    "build:web": "bun --cwd=../web run build",
+    "build:server": "bun build src/index.ts --target=bun --outfile dist/index.js",
+    "build": "bun run build:web && bun run build:server",
+    "prod": "bun run build && bun run start:dist",
     "db:generate": "drizzle-kit generate",
     "db:studio": "drizzle-kit studio",
     "seed": "bun src/db/seed.ts",

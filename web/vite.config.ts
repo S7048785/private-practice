@@ -5,6 +5,11 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
+  // 产物直接落到后端目录，由 server 同端口托管（不再拷贝到 server 里）
+  build: {
+    outDir: '../server/public',
+    emptyOutDir: true,
+  },
   resolve: {
     // shadcn 注册表的组件内部写死了 @/lib/utils，别名是硬性前提
     alias: {

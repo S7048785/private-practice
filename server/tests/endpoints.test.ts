@@ -2,6 +2,7 @@ process.env.DB_FILE = ':memory:'
 
 const { app } = await import('../src/app')
 const { migrateDb } = await import('../src/db/client')
+const { hasWebBuild } = await import('../src/middleware/web-static')
 
 migrateDb()
 
@@ -510,8 +511,19 @@ describe('统计与异常', () => {
     expect(error(res.body).code).toBe('NOT_FOUND')
   })
 
-  test('首页返回文档地址', async () => {
-    const res = await call<{ docs: { ui: string; spec: string } }>('/')
-    expect(data(res.body).docs).toEqual({ ui: '/docs', spec: '/openapi.json' })
+  test('首页：没构建前端时给接口索引，构建后直接给页面', async () => {
+    const res = await app.request('/')
+    expect(res.status).toBe(200)
+
+    // web/dist 存在 → 单端口生产模式，/ 是 SPA 的 index.html
+    if (hasWebBuild) {
+      expect(res.headers.get('content-type') ?? '').toContain('text/html')
+      expect(await res.text()).toContain('id="root"')
+      return
+    }
+
+    // 没有构建产物（纯后端调试 / 新克隆的仓库）→ 退回接口索引
+    const body = (await res.json()) as Json<{ docs: { ui: string; spec: string } }>
+    expect(data(body).docs).toEqual({ ui: '/docs', spec: '/openapi.json' })
   })
 })

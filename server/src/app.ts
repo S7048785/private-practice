@@ -4,6 +4,7 @@ import { cors } from 'hono/cors'
 import { logger } from 'hono/logger'
 import { ok } from './lib/responses'
 import { errorHandler, notFoundHandler } from './middleware/error'
+import { hasWebBuild, webStatic } from './middleware/web-static'
 import { openApiDocument } from './openapi'
 import { bankRoutes } from './routes/banks'
 import { practiceRoutes } from './routes/practices'
@@ -20,8 +21,11 @@ app.use('/api/*', cors())
 app.onError(errorHandler)
 app.notFound(notFoundHandler)
 
-app.get('/', (c) =>
-  ok(c, {
+// 根路径：有前端产物就直接交给静态中间件，
+// 没有（纯后端调试 / 还没构建）时退回接口索引
+app.get('/', async (c, next) => {
+  if (hasWebBuild) return next()
+  return ok(c, {
     name: 'practice-demo-server',
     version: '0.2.0',
     docs: { ui: '/docs', spec: '/openapi.json' },
@@ -57,8 +61,8 @@ app.get('/', (c) =>
         'GET /api/practices/:publicId',
       ],
     },
-  }),
-)
+  })
+})
 
 app.get('/health', (c) => ok(c, { status: 'ok', uptime: process.uptime() }))
 
@@ -77,3 +81,6 @@ app.route('/api/questions', questionRoutes)
 app.route('/api/sheets', sheetRoutes)
 app.route('/api/practices', practiceRoutes)
 app.route('/api/stats', statsRoutes)
+
+// 必须放最后：业务路由先匹配，剩下的才轮到静态资源与 SPA 回退
+app.use('*', webStatic)

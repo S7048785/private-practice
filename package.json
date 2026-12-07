@@ -1,0 +1,12 @@
+{
+  "name": "practice-demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prod": "bun --cwd=server run prod",
+    "build": "bun --cwd=server run build",
+    "start": "bun --cwd=server run start",
+    "start:dist": "bun --cwd=server run start:dist"
+  }
+}

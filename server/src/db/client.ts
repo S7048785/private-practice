@@ -1,15 +1,17 @@
 import { Database } from 'bun:sqlite'
 import { mkdirSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { dirname, join } from 'node:path'
 import { drizzle } from 'drizzle-orm/bun-sqlite'
 import { migrate } from 'drizzle-orm/bun-sqlite/migrator'
+import { APP_DIR, MIGRATIONS_DIR } from '../paths'
 import * as schema from './schema'
 
-export const DB_FILE = process.env.DB_FILE ?? './data/app.db'
-export const MIGRATIONS_DIR = resolve(import.meta.dir, '../../drizzle')
+// 默认库文件落在 server/data/app.db，按 server 目录定位而不是 cwd：
+// 从仓库根、从 dist 产物启动都指向同一个库
+export const DB_FILE = process.env.DB_FILE ?? join(APP_DIR, 'data', 'app.db')
 
 if (DB_FILE !== ':memory:') {
-  mkdirSync(dirname(resolve(DB_FILE)), { recursive: true })
+  mkdirSync(dirname(DB_FILE), { recursive: true })
 }
 
 export const sqlite = new Database(DB_FILE, { create: true })
