@@ -271,13 +271,14 @@ export const openApiDocument = {
       PracticeBrief: {
         type: 'object',
         description: '答题页用的题目，不含 answer / analysis',
-        required: ['id', 'type', 'stem', 'options', 'tags'],
+        required: ['id', 'type', 'stem', 'options', 'tags', 'starred'],
         properties: {
           id: { type: 'string' },
           type: questionType,
           stem: { type: 'string' },
           options: { type: 'array', items: ref('Option') },
           tags: { type: 'array', items: { type: 'string' } },
+          starred: { type: 'boolean', description: '答题页收藏按钮的初始状态' },
         },
       },
       PrepareResult: {

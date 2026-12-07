@@ -479,7 +479,8 @@
           "type",
           "stem",
           "options",
-          "tags"
+          "tags",
+          "starred"
         ],
         "properties": {
           "id": {
@@ -509,6 +510,10 @@
             "items": {
               "type": "string"
             }
+          },
+          "starred": {
+            "type": "boolean",
+            "description": "答题页收藏按钮的初始状态"
           }
         }
       },

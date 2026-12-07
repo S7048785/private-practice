@@ -22,6 +22,8 @@ export type PracticeBrief = {
   stem: string
   options: OptionItem[]
   tags: string[]
+  /** 收藏态：答题页的收藏按钮要用它渲染初始状态，且不属于答案信息 */
+  starred: boolean
 }
 
 export type PrepareResult = {
@@ -60,6 +62,7 @@ const toBrief = (q: QuestionDto): PracticeBrief => ({
   stem: q.stem,
   options: q.options,
   tags: q.tags,
+  starred: q.starred,
 })
 
 const toRecordDto = (row: typeof practiceRecord.$inferSelect): RecordDto => ({

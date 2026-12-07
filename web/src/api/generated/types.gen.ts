@@ -159,6 +159,10 @@ export type PracticeBrief = {
     stem: string;
     options: Array<Option>;
     tags: Array<string>;
+    /**
+     * 答题页收藏按钮的初始状态
+     */
+    starred: boolean;
 };
 
 export type PrepareResult = {
