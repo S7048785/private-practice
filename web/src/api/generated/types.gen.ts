@@ -201,8 +201,12 @@ export type PracticeItem = {
     /**
      * 本次作答，null 表示未作答
      */
-    answer: AnswerValue;
+    answer: AnswerValue | null;
     isCorrect: boolean;
+    /**
+     * 题目当前收藏态；题目已删除时为 null
+     */
+    starred: boolean | null;
 };
 
 export type PracticeRecordDetail = PracticeRecord & {

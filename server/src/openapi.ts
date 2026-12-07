@@ -323,6 +323,7 @@ export const openApiDocument = {
           'analysis',
           'answer',
           'isCorrect',
+          'starred',
         ],
         properties: {
           questionId: { type: 'string', description: '题目 id；题目已删除时仍保留，靠快照回看' },
@@ -332,8 +333,15 @@ export const openApiDocument = {
           options: { type: 'array', items: ref('Option') },
           correctAnswer: ref('AnswerValue'),
           analysis: { type: ['string', 'null'] },
-          answer: { ...ref('AnswerValue'), description: '本次作答，null 表示未作答' },
+          answer: {
+            anyOf: [ref('AnswerValue'), { type: 'null' }],
+            description: '本次作答，null 表示未作答',
+          },
           isCorrect: { type: 'boolean' },
+          starred: {
+            type: ['boolean', 'null'],
+            description: '题目当前收藏态；题目已删除时为 null',
+          },
         },
       },
       PracticeRecordDetail: {

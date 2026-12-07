@@ -42,6 +42,8 @@ export type RecordItemDto = {
   analysis: string | null
   answer: AnswerValue | null
   isCorrect: boolean
+  /** 题目当前是否收藏；题目已被删除时为 null（回看仍可用快照，但不能收藏/重刷） */
+  starred: boolean | null
 }
 
 export type RecordDto = {
@@ -206,6 +208,17 @@ export function getRecord(publicId: string): RecordDetailDto {
     .orderBy(asc(practiceAnswerLog.sortOrder))
     .all()
 
+  // 收藏态与「题目是否还在」都取当前值：回看用快照，但收藏 / 重刷得指向活着的题
+  const ids = [...new Set(logs.map((log) => log.questionId))]
+  const starredRows = ids.length
+    ? db
+        .select({ id: question.id, starred: question.starred })
+        .from(question)
+        .where(inArray(question.id, ids))
+        .all()
+    : []
+  const starredById = new Map(starredRows.map((q) => [q.id, q.starred]))
+
   return {
     ...toRecordDto(row),
     items: logs.map((log) => {
@@ -220,6 +233,7 @@ export function getRecord(publicId: string): RecordDetailDto {
         analysis: snapshot.analysis,
         answer: log.answerJson,
         isCorrect: log.isCorrect,
+        starred: starredById.get(log.questionId) ?? null,
       }
     }),
   }
