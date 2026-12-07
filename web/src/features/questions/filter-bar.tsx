@@ -80,6 +80,7 @@ function FilterSelect({
             <SelectItem
               key={item.value}
               value={item.value}
+              className="text-[13px]! text-foreground"
             >
               {item.label}
             </SelectItem>

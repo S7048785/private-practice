@@ -72,7 +72,10 @@ function validateSearch(search: Record<string, unknown>): QuestionsSearch {
     type: (TYPES as readonly string[]).includes(type) ? type : undefined,
     q: typeof search.q === "string" && search.q ? search.q : undefined,
     star: search.star === "1" ? ("1" as const) : undefined,
-    focus: typeof search.focus === "string" && search.focus ? search.focus : undefined,
+    focus:
+      typeof search.focus === "string" && search.focus
+        ? search.focus
+        : undefined,
     page: Number.isInteger(page) && page >= 1 ? page : undefined,
     size: (SIZES as readonly number[]).includes(size) ? size : undefined,
   };
@@ -135,7 +138,8 @@ export const Route = createFileRoute("/questions")({
 });
 
 function QuestionsPage() {
-  const { pageData, banks, sheets, starredCount, focused } = Route.useLoaderData();
+  const { pageData, banks, sheets, starredCount, focused } =
+    Route.useLoaderData();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const router = useRouter();
@@ -506,7 +510,9 @@ function QuestionsPage() {
         onOpenChange={setEditOpen}
         question={
           editOpen
-            ? (activeId ? (cacheRef.current.get(activeId) ?? null) : null)
+            ? activeId
+              ? (cacheRef.current.get(activeId) ?? null)
+              : null
             : null
         }
         bankName={
@@ -536,9 +542,6 @@ function ErrorPage({ error }: { error: unknown }) {
     <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-2 px-6">
       <h1 className="font-heading text-lg font-semibold">题目列表没能载入</h1>
       <p className="text-sm text-muted-foreground">{message}</p>
-      <p className="font-mono text-[11px] text-faint">
-        确认后端在跑：cd server && bun run dev（默认 9901）
-      </p>
     </div>
   );
 }
