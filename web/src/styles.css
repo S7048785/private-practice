@@ -272,3 +272,19 @@ body {
   border-radius: 999px;
   background-clip: padding-box;
 }
+
+/* ==========================================================================
+   全局纸面噪声：256×256 的 noise.png 平铺，固定盖在内容之上（z-1，低于
+   顶栏 z-40 与弹窗 z-50）。只做颗粒感，pointer-events 必须穿透。
+   ========================================================================== */
+.bg-noise {
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.02;
+  background-image: url('/noise.png');
+  width: 100%;
+  height: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+}
