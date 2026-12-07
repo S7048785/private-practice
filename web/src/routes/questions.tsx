@@ -17,6 +17,7 @@ import { Button } from "../components/ui/button";
 import { ColorSchemeSwitcher } from "../components/color-scheme-switcher";
 import { EmptyState } from "../components/empty-state";
 import { toastManager } from "../components/ui/toast";
+import { startPracticeSession } from "../lib/practice-session";
 import { ActionBar } from "../features/questions/action-bar";
 import { AddSheetDialog } from "../features/questions/add-sheet-dialog";
 import { EditQuestionDialog } from "../features/questions/edit-question-dialog";
@@ -283,11 +284,9 @@ function QuestionsPage() {
           },
         }),
       );
-      toastManager.add({
-        title: `已组卷 ${prepared.total} 题`,
-        description: "答题页还没做，这次组卷结果不落库。",
-        type: "success",
-      });
+      // 组卷结果只存在标签页里，答题页从 sessionStorage 取
+      startPracticeSession(prepared.name, prepared.items);
+      await router.navigate({ to: "/practice" });
     } catch (error) {
       toastManager.add({
         title: "组卷失败",

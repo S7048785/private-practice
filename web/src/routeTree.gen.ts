@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ImportRouteImport } from './routes/import'
+import { Route as PracticeRouteImport } from './routes/practice'
 import { Route as QuestionsRouteImport } from './routes/questions'
 import { Route as PracticesPublicIdRouteImport } from './routes/practices.$publicId'
 
@@ -22,6 +23,11 @@ const IndexRoute = IndexRouteImport.update({
 const ImportRoute = ImportRouteImport.update({
   id: '/import',
   path: '/import',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PracticeRoute = PracticeRouteImport.update({
+  id: '/practice',
+  path: '/practice',
   getParentRoute: () => rootRouteImport,
 } as any)
 const QuestionsRoute = QuestionsRouteImport.update({
@@ -38,12 +44,14 @@ const PracticesPublicIdRoute = PracticesPublicIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/import': typeof ImportRoute
+  '/practice': typeof PracticeRoute
   '/questions': typeof QuestionsRoute
   '/practices/$publicId': typeof PracticesPublicIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/import': typeof ImportRoute
+  '/practice': typeof PracticeRoute
   '/questions': typeof QuestionsRoute
   '/practices/$publicId': typeof PracticesPublicIdRoute
 }
@@ -51,20 +59,29 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/import': typeof ImportRoute
+  '/practice': typeof PracticeRoute
   '/questions': typeof QuestionsRoute
   '/practices/$publicId': typeof PracticesPublicIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/import' | '/questions' | '/practices/$publicId'
+  fullPaths:
+    '/' | '/import' | '/practice' | '/questions' | '/practices/$publicId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/import' | '/questions' | '/practices/$publicId'
-  id: '__root__' | '/' | '/import' | '/questions' | '/practices/$publicId'
+  to: '/' | '/import' | '/practice' | '/questions' | '/practices/$publicId'
+  id:
+    | '__root__'
+    | '/'
+    | '/import'
+    | '/practice'
+    | '/questions'
+    | '/practices/$publicId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ImportRoute: typeof ImportRoute
+  PracticeRoute: typeof PracticeRoute
   QuestionsRoute: typeof QuestionsRoute
   PracticesPublicIdRoute: typeof PracticesPublicIdRoute
 }
@@ -83,6 +100,13 @@ declare module '@tanstack/react-router' {
       path: '/import'
       fullPath: '/import'
       preLoaderRoute: typeof ImportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/practice': {
+      id: '/practice'
+      path: '/practice'
+      fullPath: '/practice'
+      preLoaderRoute: typeof PracticeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/questions': {
@@ -105,6 +129,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ImportRoute: ImportRoute,
+  PracticeRoute: PracticeRoute,
   QuestionsRoute: QuestionsRoute,
   PracticesPublicIdRoute: PracticesPublicIdRoute,
 }

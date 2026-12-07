@@ -9,7 +9,7 @@ export const TYPE_LABEL: Record<QuestionType, string> = {
   blank: '填空',
 }
 
-const TYPE_ORDER: QuestionType[] = ['single', 'multiple', 'judge', 'blank']
+export const TYPE_ORDER: QuestionType[] = ['single', 'multiple', 'judge', 'blank']
 
 /** 题型分布，按固定顺序、只留数量大于 0 的 */
 export function typeParts(counts: TypeCounts) {

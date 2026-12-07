@@ -12,10 +12,12 @@ import {
 import { Slider } from "@/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { XIcon } from "lucide-react";
+import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import type { Bank } from "../api/client";
 import { postApiPracticesPrepare } from "../api/client";
 import { unwrap } from "../api/helpers";
+import { startPracticeSession } from "../lib/practice-session";
 import { typeParts } from "../lib/format";
 
 type Scope = "all" | "starred" | "unpracticed";
@@ -36,7 +38,6 @@ const COUNTS: { value: string; label: string }[] = [
 type Result =
   | { status: "idle" }
   | { status: "pending" }
-  | { status: "done"; total: number }
   | { status: "error"; message: string };
 
 // 对齐原型 .chip：36px 胶囊 + 透明底 + 发丝线，hover 只加深线与字色（不加底色），选中墨底纸字。
@@ -53,6 +54,7 @@ const sliderClass =
 
 /** 抽题弹窗：参数交给 POST /api/practices/prepare 去算，前端不重复实现筛题逻辑 */
 export function DrawDialog({ bank }: { bank: Bank }) {
+  const router = useRouter();
   const parts = typeParts(bank.typeCounts);
   const [types, setTypes] = useState<string[]>(() =>
     parts.map((part) => part.type),
@@ -83,7 +85,9 @@ export function DrawDialog({ bank }: { bank: Bank }) {
           },
         }),
       );
-      setResult({ status: "done", total: prepared.total });
+      // 组卷不落库：把题目存进标签页会话，答题页从 sessionStorage 里取
+      startPracticeSession(prepared.name, prepared.items);
+      await router.navigate({ to: "/practice" });
     } catch (error) {
       setResult({
         status: "error",
@@ -208,15 +212,9 @@ export function DrawDialog({ bank }: { bank: Bank }) {
             </div>
           </div>
 
-          {result.status === "done" ? (
-            <p className="rounded-md border border-border bg-muted px-3 py-2 text-xs text-muted-foreground">
-              已组卷 {result.total} 题。答题页还没做，这次组卷结果不落库。
-            </p>
-          ) : (
-            <p className="font-mono text-[11px] text-muted-foreground">
-              候选 {bank.questionCount} 题 · 将随机抽取 {countNum} 题
-            </p>
-          )}
+          <p className="font-mono text-[11px] text-muted-foreground">
+            候选 {bank.questionCount} 题 · 将随机抽取 {countNum} 题
+          </p>
           {result.status === "error" ? (
             <p className="text-xs text-destructive">{result.message}</p>
           ) : null}
