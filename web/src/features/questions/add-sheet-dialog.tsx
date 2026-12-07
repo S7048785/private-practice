@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import {
   Dialog,
   DialogClose,
@@ -18,6 +19,8 @@ export interface AddSheetDialogProps {
   questionCount: number;
   creating: boolean;
   onCreate: (name: string) => void;
+  /** 覆盖默认说明（回看页把「选中的」换成「本次练习的」） */
+  description?: ReactNode;
 }
 
 /** 加入题表弹窗（原型 #modal-set）：把勾选的题打包成一张新题表 */
@@ -27,6 +30,7 @@ export function AddSheetDialog({
   questionCount,
   creating,
   onCreate,
+  description,
 }: AddSheetDialogProps) {
   const [name, setName] = useState('');
 
@@ -49,9 +53,13 @@ export function AddSheetDialog({
               加入题表
             </DialogTitle>
             <DialogDescription className="text-sm text-muted-foreground">
-              把选中的{' '}
-              <b className="font-medium text-foreground">{questionCount}</b>{' '}
-              道题打包成一张新题表。
+              {description ?? (
+                <>
+                  把选中的{' '}
+                  <b className="font-medium text-foreground">{questionCount}</b>{' '}
+                  道题打包成一张新题表。
+                </>
+              )}
             </DialogDescription>
           </div>
           <DialogClose

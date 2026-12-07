@@ -48,3 +48,7 @@ export const lineClass =
 /** 原型 .btn.btn-solid：墨底纸字，hover 变烧橙 */
 export const solidClass =
   'h-11 sm:h-11 px-4.5 text-xs! tracking-[.04em] bg-foreground text-card border-transparent! hover:bg-brand! hover:text-brand-foreground! inset-shadow-none! shadow-none!'
+
+/** 原型 .btn.btn-solid.btn-sm：36px 版，顶栏「重新刷题」用 */
+export const solidSmClass =
+  'h-9 sm:h-9 px-3.5 text-xs! tracking-[.04em] bg-foreground text-card border-transparent! hover:bg-brand! hover:text-brand-foreground! inset-shadow-none! shadow-none!'
