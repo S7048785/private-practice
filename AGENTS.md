@@ -24,7 +24,7 @@ cd server
 bun install                 # 安装依赖（bun.lock 已入库）
 bun run seed                # 首次初始化：应用迁移 + 灌入 3 库 / 26 题 / 3 表 / 3 记录
 bun run seed:reset          # 清空后重灌（会删本地数据，执行前需确认）
-bun run dev                 # 开发服务器，bun --watch，http://localhost:3000
+bun run dev                 # 开发服务器，bun --watch，http://localhost:9901
 bun run start               # 不带 watch 启动
 bun run typecheck           # tsc --noEmit（当前 0 error）
 bun test                    # 全量测试：3 文件 / 46 条，跑在内存库
@@ -44,14 +44,14 @@ bun test -t "翻页"                          # 跨文件按名称过滤
 
 **没有构建步骤。** Bun 直接执行 TypeScript，`package.json` 无 `build` 脚本；不要新增打包配置。
 
-环境变量只有两个（无 dotenv，不读取 `.env`）：`PORT`（默认 3000）、`DB_FILE`（默认 `./data/app.db`，测试用 `:memory:`）。
+环境变量只有两个（无 dotenv，不读取 `.env`）：`PORT`（默认 9901）、`DB_FILE`（默认 `./data/app.db`，测试用 `:memory:`）。
 
 ### 2.2 前端（`web/`）
 
 ```bash
 cd web
 bun install          # 安装依赖（bun.lock 已入库）
-bun run dev          # 开发服务器 http://localhost:5173，/api 代理到 localhost:3000
+bun run dev          # 开发服务器 http://localhost:9902，/api 代理到 localhost:9901
 bun run build        # 生产构建，产物在 web/dist（gitignored）
 bun run preview      # 预览构建产物
 bun run typecheck    # tsc --noEmit
@@ -64,7 +64,7 @@ bun run api:gen      # 重新生成请求代码：server 导出 openapi.json →
 server/src/openapi.ts  ──bun run openapi:dump──▶  server/openapi.json  ──openapi-ts──▶  web/src/api/generated/
 ```
 
-`web` 里的 `bun run api:gen` 已经把这两步串起来（内部先 `bun --cwd=../server run openapi:dump`），所以改完 `openapi.ts` 只需要在 `web/` 跑一次 `bun run api:gen`。**不要**让生成器去连 `http://localhost:3000/openapi.json`：生成结果不该依赖后端进程是否在跑。
+`web` 里的 `bun run api:gen` 已经把这两步串起来（内部先 `bun --cwd=../server run openapi:dump`），所以改完 `openapi.ts` 只需要在 `web/` 跑一次 `bun run api:gen`。**不要**让生成器去连 `http://localhost:9901/openapi.json`：生成结果不该依赖后端进程是否在跑。
 
 **没有 lint / test / format 脚本**，前端也没有单元测试；不要凭空执行 `bun run lint` 或 `bun test`（会落到 server 的测试配置）。
 
@@ -98,7 +98,7 @@ practice_demo/
 ```
 web/
 ├── index.html              # SPA 唯一 HTML 入口（挂载点 #root）
-├── vite.config.ts          # 插件顺序 tanstackRouter → react → tailwindcss；/api 代理到 3000
+├── vite.config.ts          # 插件顺序 tanstackRouter → react → tailwindcss；/api 代理到 9901
 ├── openapi-ts.config.ts    # hey-api 配置：输入 ../server/openapi.json，输出 src/api/generated
 ├── tsconfig.json           # strict + noUncheckedIndexedAccess，无路径别名
 ├── src/
@@ -226,7 +226,7 @@ web/
 - 禁止绕过 zod：不要在 route 里 `await c.req.json()` 后手工判断字段。
 - 禁止手改 `web/src/routeTree.gen.ts`（TanStack Router 插件生成，`dev` / `build` 会覆盖）。
 - 禁止手改 `web/src/api/generated/**`（hey-api 产物，`bun run api:gen` 会整个覆盖）；要改生成的类型或函数签名，改 `server/src/openapi.ts` 再重跑生成。
-- 禁止让生成器直连 `http://localhost:3000/openapi.json`，也禁止手工编辑 `server/openapi.json`（它是 `openapi:dump` 的产物，改了下次导出就丢）。
+- 禁止让生成器直连 `http://localhost:9901/openapi.json`，也禁止手工编辑 `server/openapi.json`（它是 `openapi:dump` 的产物，改了下次导出就丢）。
 - 禁止在 `web/` 引入第二套样式体系（CSS Modules、styled-components、另一个 UI 库）：样式只走 Tailwind + ui-sdk，交互只走 ui-sdk。
 - 禁止在 `web/` 里改 `vite.config.ts` 的插件顺序（`tanstackRouter` 必须在 `react` 之前），也不要关掉 `autoCodeSplitting`。
 

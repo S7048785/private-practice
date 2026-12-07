@@ -153,7 +153,7 @@ function ErrorPage({ error }: { error: unknown }) {
       <h1 className="font-heading text-lg font-semibold">工作台没能载入</h1>
       <p className="text-sm text-muted-foreground">{message}</p>
       <p className="font-mono text-[11px] text-faint">
-        确认后端在跑：cd server && bun run dev（默认 3000）
+        确认后端在跑：cd server && bun run dev（默认 9901）
       </p>
     </div>
   );

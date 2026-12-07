@@ -79,7 +79,7 @@ export const openApiDocument = {
       '状态码沿用 HTTP 语义：400 请求体不是 JSON、404 资源不存在、409 冲突、422 参数校验失败。',
     ].join('\n'),
   },
-  servers: [{ url: 'http://localhost:3000', description: '本地开发' }],
+  servers: [{ url: 'http://localhost:9901', description: '本地开发' }],
   tags: [
     { name: '概览', description: '工作台首屏与健康检查' },
     { name: '题库', description: '题库的增删改查' },

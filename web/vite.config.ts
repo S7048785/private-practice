@@ -17,10 +17,11 @@ export default defineConfig({
     tailwindcss(),
   ],
   server: {
-    port: 5173,
+    // 3000 被 WorkBuddy 桌面应用占用：后端挪到 9901，前端 dev 挪到 9902
+    port: 9902,
     proxy: {
       '/api': {
-        target: 'http://localhost:3000',
+        target: 'http://localhost:9901',
         changeOrigin: true,
       },
     },
